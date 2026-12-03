@@ -1,0 +1,243 @@
+# Spécification : Musée des Réussites de l'Humanité (2006-2046)
+
+> Statut : **v0.2**, à relire par l'équipe.
+> Les décisions encore ouvertes sont listées à la fin, dans « Questions ouvertes ».
+
+## 1. Vision
+
+Un musée virtuel, visitable comme un Street View, qui expose les inventions, découvertes et innovations de l'Humanité entre 2006 et 2046. Le visiteur se déplace librement de position en position dans des salles thématiques et consulte des fiches sur les objets exposés.
+
+Un **guide IA** l'accompagne dans le site. Le musée est aussi **branché sur les assistants IA du marché** via un serveur MCP : on peut interroger le musée depuis Claude, ChatGPT, Cursor… et même **piloter sa visite en direct** (« emmène-moi voir les inventions du sport »).
+
+Priorités, dans l'ordre :
+
+1. **Effet « waouh » visuel** : immersion, transitions soignées.
+2. **Serveur MCP** réellement intégré au site, utile et sécurisé.
+3. **Qualité technique** : code propre, performances, responsive mobile.
+
+## 2. Glossaire
+
+| Terme | Définition |
+|---|---|
+| **Salle** | Espace thématique du musée (ex. « Énergie »). Contient une ou plusieurs positions. |
+| **Position** | Point de vue 360° dans une salle. Correspond à un panorama. |
+| **Lien** | Passage d'une position à une autre, affiché comme une flèche dans la vue 360°. |
+| **Invention** | Objet exposé, décrit par une fiche (titre, année, auteurs, textes, visuel). |
+| **Vitrine** | Emplacement d'une invention dans une position (angle de vue où elle apparaît). |
+| **Visite** | Session d'un visiteur dans son navigateur, identifiée par un code de visite. |
+| **Code de visite** | Code court affiché dans le site (ex. `MUSE-4821`) qui permet à une IA de piloter cette visite et seulement celle-ci. |
+
+## 3. Contenu du musée
+
+### 3.1 Salles
+
+- Un **hall d'accueil**, point de départ de la visite, qui dessert les salles.
+- **6 salles thématiques** de même niveau : **Historique**, **Ville**, **Énergie**, **IA**, **Espace**, **Sport**.
+- Le contenu précis de chaque salle est défini par l'équipe (voir Questions ouvertes).
+
+### 3.2 Positions
+
+- **3 positions par salle en moyenne** (~19 panoramas avec le hall). Une salle peut en avoir plus ou moins.
+- Le nombre de salles, de positions et de liens n'est **jamais codé en dur** : tout est décrit dans les données (§ 6). Ajouter une position = ajouter un panorama + une entrée dans les données.
+- Le graphe de liens n'est pas linéaire : le visiteur choisit son chemin, et des passages directs entre salles sont possibles.
+
+### 3.3 Inventions
+
+- Mélange **réel + fiction** :
+  - **2006-2026** : vraies réussites, avec des faits vérifiés ;
+  - **2027-2046** : inventions imaginaires, crédibles ou décalées.
+- Chaque fiche contient :
+
+| Champ | Obligatoire | Exemple |
+|---|---|---|
+| Titre | oui | Ciseaux génétiques CRISPR-Cas9 |
+| Année | oui | 2012 |
+| Auteurs / origine | oui | Emmanuelle Charpentier et Jennifer Doudna |
+| Résumé | oui | 2-3 phrases |
+| Anecdote (« Le saviez-vous ? ») | oui | 1-2 phrases |
+| Visuel | non | image de la fiche |
+| Source | oui, interne | `reel` ou `fiction` (non affiché, sert à l'équipe et au guide IA) |
+
+- Une invention est exposée dans **une** salle, à **une** vitrine.
+- Textes et visuels peuvent être produits avec de l'IA. Les faits réels sont relus par un humain.
+
+## 4. Expérience de visite (site web)
+
+### 4.1 Fonctionnalités
+
+| ID | Fonctionnalité | Détail |
+|---|---|---|
+| V1 | Écran d'accueil | Titre, accroche, bouton « Entrer ». Le premier panorama charge en arrière-plan. |
+| V2 | Vue 360° | Glisser (souris / doigt) pour regarder autour, pincer ou molette pour zoomer. |
+| V3 | Déplacement | Flèches au sol vers les positions liées. Infobulle : salle + nom de la position cible. |
+| V4 | Transition de déplacement | La caméra tourne vers la porte en avançant (zoom), un voile flou couvre le changement d'image, puis la caméra recule à l'arrivée. On arrive en regardant dans le sens de la marche. |
+| V5 | Annonce de salle | En entrant dans une nouvelle salle : grand titre animé + accroche. |
+| V6 | Vitrines | Marqueurs cliquables sur les inventions, superposés au panorama. |
+| V7 | Fiche | Panneau latéral (desktop) ou panneau du bas (mobile), avec animation d'ouverture. Fermeture par bouton, `Échap` ou changement de position. |
+| V8 | Plan | Plan cliquable de toutes les salles et positions, position courante mise en évidence. Clic = saut direct. |
+| V9 | Menu des salles | Accès direct à chaque salle (première position). |
+| V10 | Liens profonds | Chaque position a une URL (`/#energie-entree`), partageable. |
+| V11 | Code de visite | Affiché discrètement dans l'interface, copiable, avec une aide « Pilotez votre visite depuis votre IA ». |
+| V12 | Guide IA | Chat intégré au site (§ 5). |
+| V13 | Pilotage en direct | Le site exécute en temps réel les ordres reçus via le MCP ou le guide : déplacement, ouverture de fiche (§ 5.4). |
+
+### 4.2 Direction artistique
+
+- Un musée **comme on en trouve aujourd'hui**, avec une **légère touche de modernité** : murs clairs, sols bois ou béton ciré, lumière naturelle (verrières), volumes simples, cartels sobres.
+- Interface claire, typographie de musée (lisible, élégante), une couleur d'accent par salle.
+- Les animations restent élégantes et discrètes. Pas d'esthétique « néon / science-fiction » (contrairement au POC).
+
+### 4.3 Exigences transverses
+
+- **Responsive** : expérience complète sur mobile (tactile, portrait), tablette et desktop.
+- **Langue** : français uniquement.
+- **Animations réduites** : `prefers-reduced-motion` respecté (transitions raccourcies, sans zoom).
+- **Performances** : panoramas en WebP. Le panorama de la position suivante est préchargé. Objectif : écran d'accueil interactif en moins de 3 s en 4G.
+
+## 5. Intelligence artificielle
+
+### 5.1 Principe
+
+Une seule logique métier, deux portes d'entrée :
+
+```
+Assistant IA externe (Claude, ChatGPT, Cursor…) ──┐
+                                                  ├──► Serveur MCP (HTTP) ──► données du musée + visites en cours
+Guide IA du site (chat) ── OpenRouter ────────────┘
+```
+
+Le guide IA du site est un **client du même serveur MCP** : tout ce que fait le guide, une IA externe peut le faire, et inversement.
+
+### 5.2 Serveur MCP
+
+- Intégré au serveur du site (même application, même données), **pas une démo séparée**.
+- Transport **HTTP** (Streamable HTTP), exposé publiquement en HTTPS, par exemple sur `https://<domaine>/mcp`.
+- **Sans authentification** : n'importe quel client MCP peut se brancher et consulter le musée, comme on consulte le site. Agir sur une visite exige son code de visite (§ 5.4). Le serveur est protégé contre les abus par une limitation de débit (§ 5.5).
+- Noms des tools en anglais (convention MCP), **descriptions en français, précises** : c'est ce que l'IA lit pour choisir quel tool appeler.
+
+Tools prévus (au moins 3, dont au moins un qui agit) :
+
+| Tool | Type | Paramètres | Rôle |
+|---|---|---|---|
+| `list_rooms` | lecture | aucun | Salles du musée avec leurs positions et le nombre d'inventions. |
+| `search_inventions` | lecture | texte libre, salle, période (années min/max) : tous optionnels | Recherche d'inventions ; renvoie titre, année, salle et identifiant. |
+| `get_invention` | lecture | identifiant | Fiche complète d'une invention et son emplacement (salle, position). |
+| `get_visit_state` | lecture | code de visite | Où se trouve le visiteur et quelle fiche est ouverte. Permet à l'IA de commenter ce qu'il regarde. |
+| `move_visitor` | **action** | code de visite, destination (salle, position ou invention) | Déplace le visiteur en direct, avec la transition habituelle, et le fait regarder vers la vitrine si la cible est une invention. |
+| `open_invention` | **action** | code de visite, identifiant | Ouvre la fiche d'une invention chez le visiteur (en l'y emmenant si besoin). |
+
+Scénarios de démonstration visés :
+
+- « Quelles inventions du sport datent d'après 2035 ? » → `search_inventions`
+- « Emmène-moi voir la plus vieille invention de la salle Énergie » → `search_inventions` puis `move_visitor`
+- « Qu'est-ce que je regarde, là ? » → `get_visit_state` puis `get_invention`
+- Une IA externe fait la visite guidée sur l'écran du visiteur, salle après salle.
+
+### 5.3 Guide IA du site
+
+- Panneau de chat dans le site, ouvert par un bouton, utilisable sur mobile.
+- **Modèle via OpenRouter**, choisi par configuration (variable d'environnement). Il doit bien gérer l'appel de tools et répondre vite ; le choix se fera par des tests comparatifs. La clé API reste **côté serveur**.
+- Le guide est automatiquement associé à la visite en cours : il connaît le code de visite sans que le visiteur ait à le saisir.
+- Il répond **à partir des données du musée** (via les tools). Il ne présente jamais une invention fictive comme un fait réel daté d'avant 2026.
+- **Personnalité** : assistant au ton neutre et amical, presque « bon pote ». Il **tutoie** le visiteur. Détendu et complice, sans jargon, mais toujours juste sur les faits. Prompt système dans un fichier versionné.
+- Il **ne parle que si on lui parle** : le chat reste fermé et silencieux tant que le visiteur ne l'ouvre pas.
+- La **conversation est conservée dans le navigateur** (rechargement de la page, retour sur le site) et renvoyée au serveur à chaque message. Le serveur ne stocke pas les conversations.
+- Réponses en streaming. Français uniquement.
+
+### 5.4 Pilotage en direct
+
+- À l'ouverture, chaque navigateur crée une **visite** sur le serveur et reçoit un **code de visite** (ex. `MUSE-4821`).
+- Le navigateur garde un canal temps réel ouvert avec le serveur (Server-Sent Events) pour recevoir les ordres, et lui envoie sa position courante.
+- Un ordre reçu (déplacement, ouverture de fiche) est exécuté **immédiatement, sans confirmation**, avec les mêmes transitions qu'une navigation manuelle.
+- Une visite expire après une période d'inactivité (ex. 2 h). Un code expiré ou inconnu renvoie une erreur claire à l'IA.
+- Le code de visite est conservé dans le navigateur : au rechargement, le site reprend la même visite. Si elle a expiré (ou si le serveur a redémarré), le site en crée une nouvelle et affiche le nouveau code.
+
+### 5.5 Sécurité
+
+| Risque | Mesure |
+|---|---|
+| Piloter la visite de quelqu'un d'autre | Les tools d'action exigent un code de visite valide. Codes aléatoires, non énumérables, à durée de vie limitée. |
+| Entrées invalides | Tous les paramètres sont validés par schéma (ex. zod). Les identifiants doivent exister dans les données. Longueurs maximales sur les textes. |
+| Destruction ou modification du contenu | Aucun tool n'écrit dans le contenu du musée. Les seules actions possibles touchent une visite. |
+| Saturation (DDoS, robots) | Limitation de débit **par IP** sur toutes les routes publiques : site, API, MCP, guide IA. Nombre maximal de connexions temps réel (SSE) et de visites actives par IP. Taille maximale des requêtes. Limitation possible aussi au niveau du reverse proxy. |
+| Abus et coûts du guide IA | Limite plus stricte par IP et par visite sur le chat, taille maximale des messages, de l'historique envoyé et des réponses, plafond de dépense configuré sur OpenRouter. |
+| Injection de prompt | Le contenu exposé est écrit par l'équipe (pas par les visiteurs). Le prompt système du guide demande de traiter les résultats des tools comme des données. Les messages du visiteur ne peuvent déclencher que les actions limitées à sa propre visite. |
+| Fuite de secrets | Clé OpenRouter uniquement dans les variables d'environnement du serveur, jamais envoyée au navigateur ni versionnée. |
+
+### 5.6 Documentation MCP
+
+Un README dédié explique comment brancher le serveur depuis Claude (connecteur personnalisé), Claude Code (`claude mcp add --transport http …`), Cursor et MCP Inspector, avec des exemples de requêtes à tester.
+
+## 6. Données
+
+- Le contenu du musée tient dans **un fichier `museum.json`** versionné dans le dépôt : source unique de vérité.
+- Il est lu par le serveur, qui le sert au site (`/api/museum`) et l'utilise pour les tools MCP. Modifier le contenu = modifier le fichier, puis redéployer.
+- Il est **validé automatiquement** (schéma + cohérence) au démarrage et dans la CI : liens vers des positions existantes, liens retour présents, vitrines vers des inventions existantes, identifiants uniques.
+- Angles en degrés. Convention : `yaw` = direction sur le plan (0 = haut du plan), `pitch` = 0 à l'horizon.
+
+Structure (reprise du POC, à affiner) :
+
+```jsonc
+{
+  "meta":   { "title": "…", "startNode": "hall" },
+  "rooms":  [{ "id": "energie", "name": "Énergie", "tagline": "…", "color": "#…" }],
+  "nodes":  [{ "id": "energie-entree", "room": "energie", "name": "…",
+               "panorama": "/panoramas/energie-entree.webp",
+               "plan": { "x": 38, "y": 66 },
+               "links":   [{ "to": "hall", "yaw": 36, "pitch": -5 }],
+               "markers": [{ "item": "perovskite", "yaw": -54, "pitch": 4 }] }],
+  "items":  [{ "id": "perovskite", "title": "…", "year": 2009, "authors": "…",
+               "summary": "…", "anecdote": "…", "image": null, "source": "reel" }]
+}
+```
+
+## 7. Panoramas
+
+### 7.1 Format
+
+- Image **équirectangulaire 2:1**, 4096 × 2048 minimum, 8192 × 4096 visé si le poids reste raisonnable. WebP, ~1-3 Mo.
+- Les panoramas montrent des **salles vides** (architecture, lumière, socles et cimaises vides). Les inventions sont **superposées par le site** (vitrines, cartels, visuels) à partir des données. Changer le contenu ne demande donc jamais de refaire une image.
+- Toutes les positions sont orientées de la même façon (0° = haut du plan), pour que les transitions soient cohérentes.
+
+### 7.2 Production
+
+- Méthode retenue, **à valider par un test sur une salle** : salles construites dans **Blender, pilotées par Claude Code via un serveur MCP Blender**. La scène de chaque salle est un script versionné ; chaque position est une caméra 360° (équirectangulaire), rendue en image.
+- Avantages : cohérence parfaite entre les positions d'une salle, ajout d'une position = ajout d'une caméra.
+- Plan B si le test échoue : génération IA de panoramas 360° de salles vides.
+- Les panoramas provisoires générés par le code (POC) restent utilisables tant qu'une salle n'a pas son image.
+
+## 8. Architecture technique
+
+| Brique | Choix |
+|---|---|
+| Front | Vite + TypeScript (sans framework), Photo Sphere Viewer 5 (Virtual Tour, Markers), GSAP |
+| Serveur | Node.js + TypeScript : sert le site buildé, l'API (`/api`), le flux temps réel (SSE) et le MCP (`/mcp`) |
+| MCP | SDK officiel TypeScript (`@modelcontextprotocol/sdk`), transport Streamable HTTP |
+| Guide IA | OpenRouter (API compatible OpenAI) avec appel de tools |
+| Données | `museum.json` versionné ; visites en cours en mémoire (pas de base de données) |
+| Déploiement | Image Docker + `docker-compose.yml`, stack Portainer en GitOps sur la branche `main`, HTTPS assuré par le reverse proxy existant |
+
+Variables d'environnement (à compléter) : `PUBLIC_URL`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `VISIT_TTL_MINUTES`, `RATE_LIMIT_*`.
+
+## 9. Hors périmètre
+
+Non prévu dans cette version :
+
+- visites guidées scénarisées (parcours prédéfinis) ;
+- collections insolites et expositions éphémères ;
+- ajout ou modification de contenu par une IA ou par les visiteurs (livre d'or, fiches) ;
+- déplacement 3D libre (type jeu vidéo) ;
+- autre langue que le français ;
+- comptes utilisateurs.
+
+## 10. Questions ouvertes
+
+| # | Sujet | Qui / quand |
+|---|---|---|
+| Q1 | Contenu de chaque salle : liste des inventions, nombre total visé, nombre par position | Équipe |
+| Q2 | Rôle de la salle Historique | Équipe |
+| Q3 | Validation de la méthode Blender + MCP sur une salle test | Premier chantier technique |
+| Q4 | Modèle OpenRouter (tests comparatifs sur l'appel de tools et la vitesse) et plafond de dépense | Équipe |
+| Q5 | Nom de domaine et URL publique du MCP | Équipe |
+| Q6 | Nom du guide IA (s'il en a un) | Équipe |
+| Q7 | Plan du musée : disposition réelle des salles autour du hall | Avec Q1 et Q3 |

@@ -1,6 +1,10 @@
 # Documentation
 
-Documentation du projet. Pages à rédiger :
+Documentation du projet.
+
+- [Spécification](spec.md) : besoin, fonctionnalités, IA/MCP, données, architecture
+
+Pages à rédiger :
 
 - [ ] Sujet et contraintes
 - [ ] Concept du musée : salles, parcours, visites guidées, collections
