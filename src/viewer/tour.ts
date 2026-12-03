@@ -125,6 +125,12 @@ export function createTour(container: HTMLElement, options: TourOptions) {
   tour.addEventListener('node-changed', ({ node, data }) => {
     const current = node.data as MuseumNode;
     const previous = data.fromNode?.data as MuseumNode | undefined;
+    // Arrival through a door: each panorama has its own orientation, so turn (under the veil)
+    // to face away from the door we came through, i.e. in the walking direction.
+    if (previous && data.fromLink) {
+      const back = current.links.find((l) => l.to === previous.id);
+      if (back) viewer.rotate({ yaw: rad(back.yaw + 180), pitch: 0 });
+    }
     // Arrival: zoom back out to the zoom before the move, and lift the veil.
     if (previous) void veil.reveal(viewer, zoomBeforeTravel).then(() => endTransition());
     options.onNodeChanged?.(current, previous);

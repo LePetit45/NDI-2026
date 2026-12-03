@@ -48,7 +48,7 @@ Errors are JSON: `{ "error": "<code>", "message": "<French message>" }`.
 
 1. On load, read the code saved in `localStorage`; check it with `GET /api/visits/:code`. If there is none or it answers `404`, create one with `POST /api/visits` and save it.
 2. Open `GET /api/visits/:code/events` with `EventSource`. If it fails with `404` (server restarted), go back to step 1.
-3. After each move, sheet opening or closing, and when the view settles after a drag, send `PUT /api/visits/:code/view` (debounced). `yaw` is the view direction in degrees (0 = top of the plan), so the AI can tell what the visitor is looking at.
+3. After each move, sheet opening or closing, and when the view settles after a drag, send `PUT /api/visits/:code/view` (debounced). `yaw` is the view direction in degrees, in the same frame as the marker yaws of the node, so the AI can tell what the visitor is looking at.
 4. Execute every `command` event immediately, with the usual transitions, then report the new view.
 
 ### SSE events

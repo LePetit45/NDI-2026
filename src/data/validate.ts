@@ -51,7 +51,8 @@ export function checkMuseum(m: MuseumData, options: CheckOptions = {}): Report {
       if (!target) return error(path, `unknown node "${link.to}"`);
       if (!target.links.some((l) => l.to === node.id)) error(path, `no link back from "${link.to}"`);
 
-      if (link.yaw !== undefined) {
+      // A real panorama has its own orientation: its angles are measured on the image, not on the plan.
+      if (link.yaw !== undefined && node.panorama === null) {
         const expected = bearing(node.plan, target.plan);
         if (angleGap(link.yaw, expected) > LINK_YAW_TOLERANCE)
           warn(path, `yaw ${link.yaw}° but "${link.to}" is at ${Math.round(expected)}° on the plan`);

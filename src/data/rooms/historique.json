@@ -10,23 +10,23 @@
     {
       "id": "historique-entree",
       "name": "Entrée de la salle Historique",
-      "panorama": null,
+      "panorama": "/panoramas/historique-entree.webp",
       "plan": { "x": 58, "y": 21 },
-      "links": [{ "to": "hall" }, { "to": "historique-fond" }],
+      "links": [{ "to": "hall", "yaw": -90 }, { "to": "historique-fond", "yaw": 25 }],
       "markers": [
-        { "item": "twitter-reseaux-sociaux", "yaw": -20, "pitch": 4 },
-        { "item": "accord-de-paris", "yaw": 50, "pitch": 4 }
+        { "item": "twitter-reseaux-sociaux", "yaw": -15, "pitch": -7 },
+        { "item": "accord-de-paris", "yaw": 58, "pitch": -3 }
       ]
     },
     {
       "id": "historique-fond",
       "name": "Galerie des archives",
-      "panorama": null,
+      "panorama": "/panoramas/historique-fond.webp",
       "plan": { "x": 71, "y": 29 },
-      "links": [{ "to": "historique-entree" }, { "to": "energie-entree" }],
+      "links": [{ "to": "historique-entree", "yaw": -115 }, { "to": "energie-entree", "yaw": 0 }],
       "markers": [
-        { "item": "ia-generative-societe", "yaw": -135, "pitch": 4 },
-        { "item": "traites-identite-numerique", "yaw": 45, "pitch": 4 }
+        { "item": "ia-generative-societe", "yaw": -72, "pitch": -7 },
+        { "item": "traites-identite-numerique", "yaw": 71, "pitch": -7 }
       ]
     }
   ],

@@ -40,7 +40,7 @@ Rules: content is read only through the data layer. The MCP tools and the AI gui
 
 - Everything in the repo is in **English**: code, comments, docs, commit messages. Only the user-facing UI and museum content are in French.
 - TypeScript, no framework. Keep modules small, one responsibility each.
-- Angles in the museum data are in degrees; `yaw` 0 = top of the plan.
+- Angles in the museum data are in degrees. On a real panorama `yaw` is measured on the image (0 = centre); on a placeholder, `yaw` 0 = top of the plan.
 - Adding a room = adding `src/data/rooms/<id>.json` and its id to `rooms` in `museum.json`. The file name is the room id.
 - `three` stays pinned to the version used by Photo Sphere Viewer.
 - Secrets live in environment variables only.
