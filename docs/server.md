@@ -1,0 +1,92 @@
+# Server
+
+Node.js + TypeScript (run directly by Node, no build step) with Express. One process serves:
+
+| Route | Role |
+|---|---|
+| `/` | The built site (`dist/`), when it exists |
+| `/api/…` | Museum content and live visits, for the site |
+| `/mcp` | [MCP server](mcp.md) for AI assistants |
+
+```bash
+npm run dev:server   # API + MCP on http://localhost:3000, restarts on change
+npm run dev          # site on http://localhost:5173, proxies /api and /mcp to the server
+npm test             # server tests (node:test)
+npm run build && npm start   # production: site + API + MCP on one port
+```
+
+## Modules
+
+| File | Role |
+|---|---|
+| `server/index.ts` | Entry point: configuration, museum, HTTP server, expiry sweep, graceful shutdown |
+| `server/config.ts` | Environment variables |
+| `server/museum.ts` | Loads `museum.json` through the data layer |
+| `server/catalog.ts` | Read queries (rooms, search, sheet) |
+| `server/visits.ts` | Visits in memory: codes, expiry, real-time channels |
+| `server/tour.ts` | Visit actions (state, move, open a sheet) |
+| `server/mcp.ts` | MCP tools, thin wrappers over `catalog.ts` and `tour.ts` |
+| `server/api.ts` | HTTP API for the site |
+| `server/app.ts` | Express app: routes, rate limits, size limits, errors |
+
+The MCP tools and the future AI guide call the same functions in `catalog.ts` and `tour.ts`.
+
+## API for the site
+
+Errors are JSON: `{ "error": "<code>", "message": "<French message>" }`.
+
+| Request | Role |
+|---|---|
+| `GET /api/health` | `{ ok, visits }` |
+| `GET /api/museum` | Museum content (link yaws resolved) |
+| `POST /api/visits` | Creates a visit: `201 { code, ttlMinutes, view }` |
+| `GET /api/visits/:code` | State of a visit (same as `get_visit_state`), `404` if unknown or expired |
+| `PUT /api/visits/:code/view` | Reports what the visitor sees: `{ node, item: string \| null, yaw: number \| null }` → `204` |
+| `GET /api/visits/:code/events` | Real-time channel (Server-Sent Events) |
+
+### Visit lifecycle in the browser
+
+1. On load, read the code saved in `localStorage`; check it with `GET /api/visits/:code`. If there is none or it answers `404`, create one with `POST /api/visits` and save it.
+2. Open `GET /api/visits/:code/events` with `EventSource`. If it fails with `404` (server restarted), go back to step 1.
+3. After each move, sheet opening or closing, and when the view settles after a drag, send `PUT /api/visits/:code/view` (debounced). `yaw` is the view direction in degrees (0 = top of the plan), so the AI can tell what the visitor is looking at.
+4. Execute every `command` event immediately, with the usual transitions, then report the new view.
+
+### SSE events
+
+```text
+event: ready
+data: {"code":"MUSE-7KQ2-X9PD","ttlMinutes":120}
+
+event: command
+data: {"type":"move","node":"energie-entree","lookAt":null}
+
+event: command
+data: {"type":"move","node":"espace-fond","lookAt":{"yaw":120,"pitch":2}}
+
+event: command
+data: {"type":"open","item":"fusion-nif","node":"energie-fond","lookAt":{"yaw":0,"pitch":0}}
+```
+
+`lookAt` is the direction to face on arrival (the showcase of an exhibit); `null` means "look in the walking direction". A comment line (`: keepalive`) is sent every 25 s to keep proxies from closing the connection.
+
+## Configuration
+
+Environment variables only; all are optional.
+
+| Variable | Default | Role |
+|---|---|---|
+| `PORT` | `3000` | HTTP port |
+| `HOST` | `0.0.0.0` | Listening address |
+| `PUBLIC_URL` | | Public URL, shown in logs |
+| `TRUST_PROXY` | `0` | Number of reverse proxies in front of the server (to read the client IP from `X-Forwarded-For`). Set to `1` behind the production proxy. |
+| `VISIT_TTL_MINUTES` | `120` | A visit with no open tab expires after this inactivity |
+| `MAX_VISITS` | `5000` | Active visits, in total |
+| `MAX_VISITS_PER_IP` | `20` | Active visits per IP |
+| `MAX_STREAMS_PER_IP` | `10` | Open SSE connections per IP |
+| `MAX_STREAMS_PER_VISIT` | `5` | Open tabs per visit |
+| `RATE_LIMIT_SITE` | `600` | Requests per minute and per IP on the site |
+| `RATE_LIMIT_API` | `300` | Same on `/api` |
+| `RATE_LIMIT_MCP` | `120` | Same on `/mcp` |
+| `RATE_LIMIT_NEW_VISITS` | `10` | Visits created per minute and per IP |
+
+Visits live in memory: a restart ends them all, and the site then creates a new one.

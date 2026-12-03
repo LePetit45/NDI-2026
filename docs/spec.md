@@ -119,18 +119,18 @@ Tools prévus (au moins 3, dont au moins un qui agit) :
 
 | Tool | Type | Paramètres | Rôle |
 |---|---|---|---|
-| `list_rooms` | lecture | aucun | Salles du musée avec leurs positions et le nombre d'inventions. |
-| `search_inventions` | lecture | texte libre, salle, période (années min/max) : tous optionnels | Recherche d'inventions ; renvoie titre, année, salle et identifiant. |
-| `get_invention` | lecture | identifiant | Fiche complète d'une invention et son emplacement (salle, position). |
+| `list_rooms` | lecture | aucun | Salles du musée avec leurs positions et le nombre d'expositions. |
+| `search_exhibits` | lecture | texte libre, salle, période (années min/max) : tous optionnels | Recherche d'expositions ; renvoie titre, année, salle et identifiant. |
+| `get_exhibit` | lecture | identifiant | Fiche complète d'une exposition et son emplacement (salle, position). |
 | `get_visit_state` | lecture | code de visite | Où se trouve le visiteur et quelle fiche est ouverte. Permet à l'IA de commenter ce qu'il regarde. |
-| `move_visitor` | **action** | code de visite, destination (salle, position ou invention) | Déplace le visiteur en direct, avec la transition habituelle, et le fait regarder vers la vitrine si la cible est une invention. |
-| `open_invention` | **action** | code de visite, identifiant | Ouvre la fiche d'une invention chez le visiteur (en l'y emmenant si besoin). |
+| `move_visitor` | **action** | code de visite, destination (salle, position ou exposition) | Déplace le visiteur en direct, avec la transition habituelle, et le fait regarder vers la vitrine si la cible est une exposition. |
+| `open_exhibit` | **action** | code de visite, identifiant | Ouvre la fiche d'une exposition chez le visiteur (en l'y emmenant si besoin). |
 
 Scénarios de démonstration visés :
 
-- « Quelles inventions du sport datent d'après 2035 ? » → `search_inventions`
-- « Emmène-moi voir la plus vieille invention de la salle Énergie » → `search_inventions` puis `move_visitor`
-- « Qu'est-ce que je regarde, là ? » → `get_visit_state` puis `get_invention`
+- « Quelles expositions du sport datent d'après 2035 ? » → `search_exhibits`
+- « Emmène-moi voir la plus vieille exposition de la salle Énergie » → `search_exhibits` puis `move_visitor`
+- « Qu'est-ce que je regarde, là ? » → `get_visit_state` puis `get_exhibit`
 - Une IA externe fait la visite guidée sur l'écran du visiteur, salle après salle.
 
 ### 5.3 Guide IA du site
