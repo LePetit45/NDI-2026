@@ -21,7 +21,7 @@ npm run build && npm start   # production: site + API + MCP on one port
 |---|---|
 | `server/index.ts` | Entry point: configuration, museum, HTTP server, expiry sweep, graceful shutdown |
 | `server/config.ts` | Environment variables |
-| `server/museum.ts` | Loads `museum.json` through the data layer |
+| `server/museum.ts` | Loads the museum data (`museum.json` + `rooms/<id>.json`) through the data layer |
 | `server/catalog.ts` | Read queries (rooms, search, sheet) |
 | `server/visits.ts` | Visits in memory: codes, expiry, real-time channels |
 | `server/tour.ts` | Visit actions (state, move, open a sheet) |

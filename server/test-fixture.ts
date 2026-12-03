@@ -1,4 +1,4 @@
-// Small museum used by the server tests, independent of the real museum.json content.
+// Small museum used by the server tests, independent of the real museum data.
 
 import { createMuseum } from '../src/data/museum.ts';
 
