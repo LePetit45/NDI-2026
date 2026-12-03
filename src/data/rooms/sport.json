@@ -11,25 +11,25 @@
       "id": "sport-entree",
       "name": "Entrée de la salle Sport",
       "panorama": null,
-      "plan": { "x": 50, "y": 64 },
-      "links": [{ "to": "hall" }, { "to": "sport-milieu" }],
+      "plan": { "x": 21, "y": 58 },
+      "links": [{ "to": "espace-fond" }, { "to": "sport-milieu" }],
       "markers": [
-        { "item": "phelps-pekin", "yaw": -90, "pitch": 4 },
-        { "item": "curry-trois-points", "yaw": -45, "pitch": 4 },
-        { "item": "mayer-decathlon", "yaw": 45, "pitch": 4 },
-        { "item": "jo-paris-2024", "yaw": 90, "pitch": 4 }
+        { "item": "phelps-pekin", "yaw": -160, "pitch": 4 },
+        { "item": "curry-trois-points", "yaw": -110, "pitch": 4 },
+        { "item": "mayer-decathlon", "yaw": -60, "pitch": 4 },
+        { "item": "jo-paris-2024", "yaw": 70, "pitch": 4 }
       ]
     },
     {
       "id": "sport-milieu",
       "name": "Galerie des exploits",
       "panorama": null,
-      "plan": { "x": 50, "y": 75 },
+      "plan": { "x": 20, "y": 50 },
       "links": [{ "to": "sport-entree" }, { "to": "sport-fond" }],
       "markers": [
-        { "item": "duplantis-perche", "yaw": -90, "pitch": 4 },
-        { "item": "marathon-sous-2h", "yaw": -45, "pitch": 4 },
-        { "item": "cr7-1000-buts", "yaw": 45, "pitch": 4 },
+        { "item": "duplantis-perche", "yaw": -140, "pitch": 4 },
+        { "item": "marathon-sous-2h", "yaw": -90, "pitch": 4 },
+        { "item": "cr7-1000-buts", "yaw": -40, "pitch": 4 },
         { "item": "grand-chelem-25", "yaw": 90, "pitch": 4 }
       ]
     },
@@ -37,13 +37,13 @@
       "id": "sport-fond",
       "name": "Galerie des records",
       "panorama": null,
-      "plan": { "x": 50, "y": 86 },
-      "links": [{ "to": "sport-milieu" }, { "to": "energie-fond" }],
+      "plan": { "x": 21, "y": 42 },
+      "links": [{ "to": "sport-milieu" }, { "to": "ville-entree" }],
       "markers": [
-        { "item": "saut-9-metres", "yaw": -150, "pitch": 4 },
-        { "item": "utmb-sous-15h", "yaw": -75, "pitch": 4 },
-        { "item": "cent-metres-9-50", "yaw": 95, "pitch": 4 },
-        { "item": "nba-100-points", "yaw": 135, "pitch": 4 }
+        { "item": "saut-9-metres", "yaw": -120, "pitch": 4 },
+        { "item": "utmb-sous-15h", "yaw": -70, "pitch": 4 },
+        { "item": "cent-metres-9-50", "yaw": -20, "pitch": 4 },
+        { "item": "nba-100-points", "yaw": 110, "pitch": 4 }
       ]
     }
   ],

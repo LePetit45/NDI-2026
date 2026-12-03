@@ -31,15 +31,16 @@ Priorités, dans l'ordre :
 
 ### 3.1 Salles
 
-- Un **hall d'accueil**, point de départ de la visite, qui dessert les salles.
-- **6 salles thématiques** de même niveau : **Historique**, **Ville**, **Énergie**, **IA**, **Espace**, **Sport**.
+- Un **hall d'accueil**, point de départ et d'arrivée de la visite.
+- **6 salles thématiques** de même niveau : **Historique**, **Énergie**, **IA**, **Espace**, **Sport**, **Ville**.
+- Elles se visitent **en boucle, dans cet ordre** : hall → Historique → Énergie → IA → Espace → Sport → Ville → hall. La sortie de chaque salle mène à l'entrée de la suivante ; le hall n'a que deux portes (vers Historique et depuis Ville).
 - Le contenu précis de chaque salle est défini par l'équipe (voir Questions ouvertes).
 
 ### 3.2 Positions
 
 - **3 positions par salle en moyenne** (~19 panoramas avec le hall). Une salle peut en avoir plus ou moins.
 - Le nombre de salles, de positions et de liens n'est **jamais codé en dur** : tout est décrit dans les données (§ 6). Ajouter une position = ajouter un panorama + une entrée dans les données.
-- Le graphe de liens n'est pas linéaire : le visiteur choisit son chemin, et des passages directs entre salles sont possibles.
+- Les liens suivent le parcours en boucle (§ 3.1) et peuvent être empruntés dans les deux sens. Pour sauter directement à une salle, le visiteur utilise le menu des salles ou le plan (V8, V9).
 
 ### 3.3 Inventions
 
@@ -184,7 +185,7 @@ Structure :
 ```jsonc
 // src/data/museum.json
 { "meta": { "title": "…", "subtitle": "…", "startNode": "hall" },
-  "rooms": ["hall", "historique", "ville", "energie", "sport", "espace", "ia"] }
+  "rooms": ["hall", "historique", "energie", "ia", "espace", "sport", "ville"] }
 
 // src/data/rooms/energie.json
 { "id": "energie", "kind": "theme", "name": "Énergie", "tagline": "…", "color": "#d39b2a",

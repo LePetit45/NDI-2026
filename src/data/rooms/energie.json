@@ -11,22 +11,22 @@
       "id": "energie-entree",
       "name": "Entrée de la salle Énergie",
       "panorama": null,
-      "plan": { "x": 66, "y": 59 },
-      "links": [{ "to": "hall" }, { "to": "energie-fond" }],
+      "plan": { "x": 79, "y": 42 },
+      "links": [{ "to": "historique-fond" }, { "to": "energie-fond" }],
       "markers": [
-        { "item": "essor-photovoltaique", "yaw": -150, "pitch": 4 },
-        { "item": "batteries-lithium-ion", "yaw": 30, "pitch": 4 }
+        { "item": "essor-photovoltaique", "yaw": -105, "pitch": 4 },
+        { "item": "batteries-lithium-ion", "yaw": 75, "pitch": 4 }
       ]
     },
     {
       "id": "energie-fond",
       "name": "Galerie de la fusion",
       "panorama": null,
-      "plan": { "x": 79, "y": 67 },
-      "links": [{ "to": "energie-entree" }, { "to": "sport-fond" }],
+      "plan": { "x": 79, "y": 58 },
+      "links": [{ "to": "energie-entree" }, { "to": "ia-entree" }],
       "markers": [
-        { "item": "reacteur-fusion-france", "yaw": 15, "pitch": 4 },
-        { "item": "electricite-sans-fil", "yaw": 90, "pitch": 4 }
+        { "item": "reacteur-fusion-france", "yaw": -75, "pitch": 4 },
+        { "item": "electricite-sans-fil", "yaw": 105, "pitch": 4 }
       ]
     }
   ],
