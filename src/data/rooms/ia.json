@@ -13,7 +13,11 @@
       "panorama": null,
       "plan": { "x": 34, "y": 41 },
       "links": [{ "to": "hall" }, { "to": "ia-fond" }],
-      "markers": [{ "item": "alphafold", "yaw": -150, "pitch": 4 }]
+      "markers": [
+        { "item": "iphone-capteurs", "yaw": -150, "pitch": 4 },
+        { "item": "transformer", "yaw": -105, "pitch": 4 },
+        { "item": "ia-multimodale", "yaw": 30, "pitch": 4 }
+      ]
     },
     {
       "id": "ia-fond",
@@ -21,28 +25,72 @@
       "panorama": null,
       "plan": { "x": 21, "y": 33 },
       "links": [{ "to": "ia-entree" }, { "to": "espace-fond" }],
-      "markers": [{ "item": "interprete-universel", "yaw": -30, "pitch": 4 }]
+      "markers": [
+        { "item": "assistants-ingenierie", "yaw": -105, "pitch": 4 },
+        { "item": "interface-cerveau-machine", "yaw": -30, "pitch": 4 },
+        { "item": "ia-symbiotiques", "yaw": 45, "pitch": 4 }
+      ]
     }
   ],
   "items": [
     {
-      "id": "alphafold",
+      "id": "iphone-capteurs",
       "source": "reel",
-      "year": 2020,
-      "title": "AlphaFold",
-      "authors": "Demis Hassabis, John Jumper (Google DeepMind)",
-      "summary": "Une IA qui prédit la forme 3D des protéines à partir de leur séquence, un problème resté ouvert pendant cinquante ans. Prix Nobel de chimie 2024.",
-      "anecdote": "Les prédictions de centaines de millions de protéines ont été rendues publiques gratuitement.",
+      "year": 2007,
+      "title": "L'iPhone et les capteurs dans la poche",
+      "authors": "Apple, présenté par Steve Jobs le 9 janvier 2007",
+      "summary": "Un téléphone sans clavier, piloté au doigt, qui embarque accéléromètre, capteurs de proximité et de luminosité, puis GPS et caméras. Les smartphones mettent des capteurs dans toutes les poches et produisent les données qui nourriront les futurs modèles d'IA.",
+      "anecdote": "Le premier iPhone n'avait pas de boutique d'applications : l'App Store n'est arrivé qu'en juillet 2008.",
       "image": null
     },
     {
-      "id": "interprete-universel",
+      "id": "transformer",
+      "source": "reel",
+      "year": 2017,
+      "title": "Le Transformer : « Attention Is All You Need »",
+      "authors": "Ashish Vaswani et sept coauteurs (Google)",
+      "summary": "Cet article décrit le Transformer, une architecture de réseau de neurones fondée sur le mécanisme d'« attention ». Elle devient le socle des grands modèles de langage modernes.",
+      "anecdote": "Dans « GPT », le T signifie Transformer. Les huit auteurs de l'article sont indiqués comme contributeurs égaux, dans un ordre tiré au hasard.",
+      "image": null
+    },
+    {
+      "id": "ia-multimodale",
+      "source": "reel",
+      "year": 2023,
+      "title": "IA multimodales, agents et IA locale",
+      "authors": "Laboratoires de recherche et entreprises du monde entier (2023-2026)",
+      "summary": "De 2023 à 2026, les modèles comprennent à la fois le texte, l'image, le son et la vidéo. Ils deviennent des agents capables d'enchaîner des actions avec des outils logiciels, et des versions compactes fonctionnent directement sur les téléphones et les ordinateurs.",
+      "anecdote": "Certaines de ces IA peuvent tourner sans connexion internet, directement sur un ordinateur portable.",
+      "image": null
+    },
+    {
+      "id": "assistants-ingenierie",
       "source": "fiction",
-      "year": 2036,
-      "title": "L'interprète universel",
-      "authors": "Consortium Babel (Nairobi – Montréal)",
-      "summary": "Des lunettes qui sous-titrent en direct toutes les langues parlées et signées, y compris les langues rares.",
-      "anecdote": "La première conversation traduite s'est tenue entre deux grands-mères qui n'avaient aucune langue en commun.",
+      "year": 2031,
+      "title": "Les assistants d'ingénierie",
+      "authors": "Laboratoire ouvert Prométhée (Toulouse – Bangalore)",
+      "summary": "Des IA qui conçoivent, simulent et testent des prototypes physiques de bout en bout : elles proposent un plan, lancent les simulations, pilotent l'imprimante 3D et analysent les essais.",
+      "anecdote": "Le premier prototype entièrement conçu par un assistant était… une meilleure charnière de porte de placard.",
+      "image": null
+    },
+    {
+      "id": "interface-cerveau-machine",
+      "source": "fiction",
+      "year": 2038,
+      "title": "Les interfaces cerveau-machine non invasives",
+      "authors": "Institut NeuroLien (Montréal)",
+      "summary": "Un simple casque léger, sans chirurgie, permet de contrôler des outils ou de communiquer par l'intention. Une avancée décisive pour les personnes paralysées ou privées de la parole.",
+      "anecdote": "Les premiers utilisateurs ont dû apprendre à ne pas penser trop fort à leur liste de courses.",
+      "image": null
+    },
+    {
+      "id": "ia-symbiotiques",
+      "source": "fiction",
+      "year": 2046,
+      "title": "Les écosystèmes d'IA symbiotiques",
+      "authors": "Réseau mondial Symbiose (villes partenaires des cinq continents)",
+      "summary": "Des réseaux d'IA coopèrent avec les humains pour gérer les villes, la santé préventive et la recherche fondamentale. Chaque décision reste expliquée, contestable et validée par des personnes.",
+      "anecdote": "Leur charte tient en une phrase : « Aider, expliquer, ne jamais décider seule ».",
       "image": null
     }
   ]

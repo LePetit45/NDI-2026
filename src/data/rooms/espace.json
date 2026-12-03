@@ -13,7 +13,10 @@
       "panorama": null,
       "plan": { "x": 34, "y": 59 },
       "links": [{ "to": "hall" }, { "to": "espace-fond" }],
-      "markers": [{ "item": "ondes-gravitationnelles", "yaw": -30, "pitch": 4 }]
+      "markers": [
+        { "item": "telescope-kepler", "yaw": -30, "pitch": 4 },
+        { "item": "spacex-reutilisable", "yaw": 150, "pitch": 4 }
+      ]
     },
     {
       "id": "espace-fond",
@@ -21,38 +24,48 @@
       "panorama": null,
       "plan": { "x": 21, "y": 67 },
       "links": [{ "to": "espace-entree" }, { "to": "ia-fond" }],
-      "markers": [{ "item": "ingenuity", "yaw": -150, "pitch": 4 }, { "item": "base-lunaire", "yaw": -75, "pitch": 4 }]
+      "markers": [{ "item": "cryosommeil", "yaw": -150, "pitch": 4 }, { "item": "voyages-mars", "yaw": -75, "pitch": 4 }]
     }
   ],
   "items": [
     {
-      "id": "ondes-gravitationnelles",
+      "id": "telescope-kepler",
+      "source": "reel",
+      "year": 2009,
+      "title": "Le télescope Kepler part chasser les exoplanètes",
+      "authors": "NASA",
+      "summary": "Lancé en mars 2009, Kepler fixe une même région du ciel et guette les minuscules baisses de lumière des étoiles quand une planète passe devant elles. Il révèle que les planètes sont partout dans notre galaxie.",
+      "anecdote": "Il surveillait environ 150 000 étoiles à la fois et a confirmé plus de 2 600 exoplanètes avant de s'éteindre, à court de carburant, en 2018.",
+      "image": null
+    },
+    {
+      "id": "spacex-reutilisable",
       "source": "reel",
       "year": 2015,
-      "title": "Ondes gravitationnelles",
-      "authors": "Collaborations LIGO et Virgo",
-      "summary": "Première détection directe des vibrations de l'espace-temps, émises par la fusion de deux trous noirs, un siècle après la prédiction d'Einstein.",
-      "anecdote": "Le signal capté ne durait qu'une fraction de seconde.",
+      "title": "SpaceX et les fusées réutilisables",
+      "authors": "SpaceX (fondée par Elon Musk en 2002)",
+      "summary": "En 2012, SpaceX devient la première entreprise privée à envoyer un vaisseau s'amarrer à la Station spatiale internationale. Le 21 décembre 2015, le premier étage d'une fusée Falcon 9 revient se poser à la verticale après un lancement en orbite : la réutilisation fait chuter le coût de l'accès à l'espace.",
+      "anecdote": "Les trois premiers lancements de sa fusée Falcon 1 ont échoué ; le quatrième, en 2008, a sauvé l'entreprise.",
       "image": null
     },
     {
-      "id": "ingenuity",
-      "source": "reel",
-      "year": 2021,
-      "title": "Ingenuity, l'hélicoptère martien",
-      "authors": "NASA / JPL",
-      "summary": "Premier vol motorisé et contrôlé sur une autre planète, dans l'atmosphère très ténue de Mars.",
-      "anecdote": "Prévu pour 5 vols, il en a réalisé plus de 70.",
-      "image": null
-    },
-    {
-      "id": "base-lunaire",
+      "id": "cryosommeil",
       "source": "fiction",
-      "year": 2043,
-      "title": "Base lunaire Shackleton-1",
-      "authors": "Coopération spatiale internationale",
-      "summary": "Le premier habitat lunaire occupé en permanence, construit avec du régolithe imprimé en 3D.",
-      "anecdote": "Le premier repas cuisiné sur place était une omelette, ratée.",
+      "year": 2041,
+      "title": "Le cryosommeil",
+      "authors": "Programme médical Hibernia (Agence spatiale européenne et hôpitaux partenaires)",
+      "summary": "Une hibernation médicale qui ralentit fortement le corps pendant plusieurs semaines. Elle protège les astronautes durant les longs voyages et réduit les vivres à emporter.",
+      "anecdote": "Les volontaires des premiers essais se plaignaient surtout d'une chose au réveil : une faim de loup.",
+      "image": null
+    },
+    {
+      "id": "voyages-mars",
+      "source": "fiction",
+      "year": 2045,
+      "title": "Les premiers voyages commerciaux vers Mars",
+      "authors": "Compagnies spatiales privées associées aux agences internationales",
+      "summary": "Des vaisseaux réguliers emmènent des passagers civils vers Mars : six mois de voyage, une escale en orbite, puis la découverte de la planète rouge.",
+      "anecdote": "Le premier billet aller-retour coûtait le prix d'une maison, et le retour ne pouvait partir que deux ans plus tard.",
       "image": null
     }
   ]
