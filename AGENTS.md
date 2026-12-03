@@ -13,7 +13,9 @@ Node.js ≥ 22.12 (`.nvmrc`).
 npm install
 npm run dev        # dev server on http://localhost:5173
 npm run typecheck  # TypeScript check
-npm run build      # typecheck + production build to dist/
+npm run check:data # validate museum.json (schema, links, exhibits, files)
+npm run data:schema # regenerate museum.schema.json after editing src/data/schema.ts
+npm run build      # check:data + typecheck + production build to dist/
 npm run preview    # serve the production build
 ```
 
