@@ -27,3 +27,4 @@ jobs:
       - run: npm ci
       # check:data (museum.json schema + coherence) + typecheck + Vite build
       - run: npm run build
+      - run: npm test

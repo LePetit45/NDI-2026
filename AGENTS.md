@@ -11,15 +11,18 @@ Node.js ≥ 22.12 (`.nvmrc`).
 
 ```bash
 npm install
-npm run dev        # dev server on http://localhost:5173
+npm run dev        # site on http://localhost:5173 (proxies /api and /mcp to the server)
+npm run dev:server # API + MCP server on http://localhost:3000, restarts on change
+npm test           # server tests
 npm run typecheck  # TypeScript check
 npm run check:data # validate the museum data (schema, links, exhibits, files)
 npm run data:schema # regenerate museum.schema.json and room.schema.json after editing src/data/schema.ts
 npm run build      # check:data + typecheck + production build to dist/
-npm run preview    # serve the production build
+npm run preview    # serve the production build (site only)
+npm start          # production server: built site + API + MCP
 ```
 
-Run `npm run build` before opening a PR.
+Run `npm run build` and `npm test` before opening a PR.
 
 ## Layers
 
@@ -29,7 +32,7 @@ Run `npm run build` before opening a PR.
 | Data | `src/data/` | Types, loading and validation of the content |
 | Viewer | `src/viewer/` | 360° tour (Photo Sphere Viewer), transitions |
 | UI | `src/ui/` | Panels, plan, navigation, chat |
-| Server *(planned)* | `server/` | Serves the site, API, realtime events (SSE), MCP endpoint, AI guide |
+| Server | `server/` | Serves the site, API, realtime events (SSE), MCP endpoint, AI guide *(planned)*. See [`docs/server.md`](docs/server.md) and [`docs/mcp.md`](docs/mcp.md) |
 
 Rules: content is read only through the data layer. The MCP tools and the AI guide share the same server functions. Rooms, positions and exhibits are never hardcoded.
 
