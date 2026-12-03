@@ -3,6 +3,7 @@
 Documentation du projet.
 
 - [Spécification](spec.md) : besoin, fonctionnalités, IA/MCP, données, architecture
+- [Museum content guide](content.md) : salles, positions, fiches, comment ajouter du contenu
 
 Pages à rédiger :
 
