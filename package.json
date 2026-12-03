@@ -1,0 +1,27 @@
+{
+  "name": "ndi-2026",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Musée virtuel des réussites de l'Humanité (2006-2046)",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@photo-sphere-viewer/core": "^5.15.1",
+    "@photo-sphere-viewer/markers-plugin": "^5.15.1",
+    "@photo-sphere-viewer/virtual-tour-plugin": "^5.15.1",
+    "gsap": "^3.15.1",
+    "three": "0.185.1"
+  },
+  "devDependencies": {
+    "typescript": "~7.0.2",
+    "vite": "^8.4.0"
+  }
+}
