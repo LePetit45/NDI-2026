@@ -1,24 +1,9 @@
-/* 360° viewer: transition veil, showcase markers, Photo Sphere Viewer overrides. */
+/* 360° viewer: showcase markers, Photo Sphere Viewer overrides. */
 
 .viewer {
   position: absolute;
   inset: 0;
   background: #f3f1ec;
-}
-
-/* Transition veil (driven by GSAP). */
-.veil {
-  --veil-color: #ffffff;
-  --veil-blur: 0px;
-  position: absolute;
-  inset: 0;
-  z-index: 50;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--veil-color) 45%, transparent) 0%, transparent 60%),
-    radial-gradient(circle at 50% 50%, rgba(247, 245, 240, 0.35) 0%, rgba(247, 245, 240, 0.9) 85%);
-  backdrop-filter: blur(var(--veil-blur));
-  -webkit-backdrop-filter: blur(var(--veil-blur));
 }
 
 /* Showcase markers. */

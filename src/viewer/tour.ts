@@ -1,22 +1,23 @@
 // 360° tour: Photo Sphere Viewer with the Virtual Tour and Markers plugins, fed by the museum data.
 // Turns nodes into panoramas, links into arrows and markers into clickable showcases,
-// and runs the transitions between positions (spec V2, V3, V4, V6).
+// and runs the Street View-like moves between positions (spec V2, V3, V4, V6).
 
 import { Viewer } from '@photo-sphere-viewer/core';
 import { MarkersPlugin } from '@photo-sphere-viewer/markers-plugin';
 import { VirtualTourPlugin } from '@photo-sphere-viewer/virtual-tour-plugin';
-import type { VirtualTourNode, VirtualTourTransitionOptions } from '@photo-sphere-viewer/virtual-tour-plugin';
+import type { VirtualTourLink, VirtualTourNode } from '@photo-sphere-viewer/virtual-tour-plugin';
 import '@photo-sphere-viewer/core/index.css';
 import '@photo-sphere-viewer/markers-plugin/index.css';
 import '@photo-sphere-viewer/virtual-tour-plugin/index.css';
 import './viewer.css';
 
+import { angleGap } from '../data/geometry.ts';
 import type { Item, Museum, MuseumNode } from '../data/museum.ts';
 import { isNarrowScreen, prefersReducedMotion, rad } from './motion.ts';
 import { placeholderPanorama } from './placeholder.ts';
-import { createVeil } from './veil.ts';
+import { createWalk } from './walk.ts';
 
-/** View direction in degrees, same convention as the museum data (yaw 0 = top of the plan). */
+/** View direction in degrees, in the frame of the node's panorama (same as the museum data). */
 export type Angle = { yaw: number; pitch: number };
 
 export type TourOptions = {
@@ -32,14 +33,29 @@ export type TourOptions = {
 
 export type Tour = ReturnType<typeof createTour>;
 
-/** Duration of the move towards a door (ms). */
-const TRAVEL_MS = 900;
-/** Extra zoom while moving towards a door (0-100). */
-const TRAVEL_ZOOM = 45;
-/** Extra zoom while jumping to a node (plan, menu…), released on arrival (0-100). */
-const JUMP_ZOOM = 20;
+/** Turn towards the door before walking through it, for a half turn (ms). */
+const TURN_MS = 600;
+/** Walk to a linked position: forward move + cross-fade (ms). */
+const WALK_MS = 1100;
+/** Length of the walk, as a fraction of the panorama sphere radius. */
+const WALK_DISTANCE = 0.45;
+/** Jump to a distant position (plan, room menu, deep link, live control): shorter move (ms). */
+const JUMP_MS = 900;
+const JUMP_DISTANCE = 0.25;
+/** With reduced motion: plain cross-fade (ms). */
+const REDUCED_MS = 300;
 /** Minimum zoom when looking at a showcase (0-100). */
 const ITEM_ZOOM = 55;
+
+type Move = {
+  /** Direction to turn to before moving (the door). */
+  turnTo?: Angle;
+  /** View direction on arrival, in the new panorama. */
+  arrival: Angle;
+  durationMs: number;
+  distance: number;
+  fromLink?: VirtualTourLink;
+};
 
 export function createTour(container: HTMLElement, options: TourOptions) {
   const { museum } = options;
@@ -48,25 +64,12 @@ export function createTour(container: HTMLElement, options: TourOptions) {
 
   /** Wider view in portrait (phone) to see more of the room. */
   const baseZoom = isNarrowScreen() ? 5 : 25;
-  const veil = createVeil(container.parentElement ?? container);
   const initialView = options.lookAt ?? facing(start);
 
-  let zoomBeforeTravel = baseZoom;
-  /** Resolves when the running transition is over (veil lifted). null when idle. */
+  /** Resolves when the running move is over. null when idle. */
   let transition: Promise<void> | null = null;
-  let endTransition = () => {};
   /** Incremented by every goTo(): only the latest request is carried out. */
   let request = 0;
-
-  function beginTransition() {
-    if (transition) return;
-    transition = new Promise((resolve) => {
-      endTransition = () => {
-        transition = null;
-        resolve();
-      };
-    });
-  }
 
   async function idle() {
     while (transition) await transition;
@@ -95,45 +98,26 @@ export function createTour(container: HTMLElement, options: TourOptions) {
           const target = museum.getNode(link.nodeId)!;
           return `<strong>${escapeHtml(museum.getRoom(target.room)!.name)}</strong><br>${escapeHtml(target.name)}`;
         },
-        // Called at the start of every node change: this is where arrow moves are staged.
-        transitionOptions: (toNode, fromNode, fromLink): VirtualTourTransitionOptions => {
-          // First display, or a jump (goTo stages its own transition).
-          if (!fromNode || !fromLink) return { effect: 'none', rotation: false, showLoader: !fromNode };
-
-          // Arrow clicked: turn towards the door while zooming in ("walking"),
-          // a veil in the colour of the destination covers the panorama swap, then zoom back out on arrival.
-          beginTransition();
-          zoomBeforeTravel = viewer.getZoomLevel();
-          const reduced = prefersReducedMotion();
-          const ms = reduced ? 250 : TRAVEL_MS;
-          veil.cover(museum.getRoom((toNode.data as MuseumNode).room)!.color, ms);
-          return {
-            effect: 'none',
-            rotation: true,
-            showLoader: false,
-            speed: ms,
-            zoomTo: reduced ? zoomBeforeTravel : Math.min(100, zoomBeforeTravel + TRAVEL_ZOOM),
-          };
-        },
+        // First display only: every move goes through move().
+        transitionOptions: { effect: 'none', rotation: false, showLoader: true },
       }),
     ],
   });
 
   const tour = viewer.getPlugin<VirtualTourPlugin>(VirtualTourPlugin);
   const markers = viewer.getPlugin<MarkersPlugin>(MarkersPlugin);
+  const walk = createWalk(viewer);
+
+  // Arrow clicks call setCurrentNode(id, null, link): route them through walkTo().
+  const setCurrentNode = tour.setCurrentNode.bind(tour);
+  tour.setCurrentNode = (nodeId, transitionOptions, fromLink) => {
+    if (!fromLink || transitionOptions) return setCurrentNode(nodeId, transitionOptions, fromLink);
+    if (transition) return Promise.resolve(false);
+    return walkTo(nodeId).then(() => true);
+  };
 
   tour.addEventListener('node-changed', ({ node, data }) => {
-    const current = node.data as MuseumNode;
-    const previous = data.fromNode?.data as MuseumNode | undefined;
-    // Arrival through a door: each panorama has its own orientation, so turn (under the veil)
-    // to face away from the door we came through, i.e. in the walking direction.
-    if (previous && data.fromLink) {
-      const back = current.links.find((l) => l.to === previous.id);
-      if (back) viewer.rotate({ yaw: rad(back.yaw + 180), pitch: 0 });
-    }
-    // Arrival: zoom back out to the zoom before the move, and lift the veil.
-    if (previous) void veil.reveal(viewer, zoomBeforeTravel).then(() => endTransition());
-    options.onNodeChanged?.(current, previous);
+    options.onNodeChanged?.(node.data as MuseumNode, data.fromNode?.data as MuseumNode | undefined);
   });
 
   markers.addEventListener('select-marker', ({ marker }) => {
@@ -153,9 +137,67 @@ export function createTour(container: HTMLElement, options: TourOptions) {
   }
 
   /**
-   * Jumps to a node (plan, room menu, deep link, live control), looking towards `lookAt`
-   * or, by default, the first showcase (or door) of the node.
-   * Waits for a running transition; if several jumps are requested meanwhile, only the last one is made.
+   * Street View-like move: turn towards the door, then walk forward while the next panorama fades in,
+   * aligned so that the visitor arrives looking towards `arrival`.
+   */
+  async function move(nodeId: string, { turnTo, arrival, durationMs, distance, fromLink }: Move) {
+    let done = () => {};
+    transition = new Promise((resolve) => (done = resolve));
+    const reduced = prefersReducedMotion();
+    try {
+      if (turnTo) {
+        const position = { yaw: rad(turnTo.yaw), pitch: rad(turnTo.pitch) };
+        // The turn lasts with the angle, from nothing (already facing the door) to TURN_MS (half a turn).
+        const angle = Math.max(angleGap(view().yaw, turnTo.yaw), Math.abs(view().pitch - turnTo.pitch));
+        if (reduced || angle < 2) viewer.rotate(position);
+        else await viewer.animate({ ...position, speed: Math.round(TURN_MS * (0.4 + (0.6 * angle) / 180)) });
+      }
+      const ms = reduced ? REDUCED_MS : durationMs;
+      const disarm = walk.arm(ms, reduced ? 0 : distance);
+      try {
+        await setCurrentNode(
+          nodeId,
+          {
+            effect: 'fade',
+            rotation: false,
+            showLoader: false,
+            speed: ms,
+            rotateTo: { yaw: rad(arrival.yaw), pitch: rad(arrival.pitch) },
+            zoomTo: undefined,
+          },
+          fromLink,
+        );
+      } finally {
+        disarm();
+      }
+    } catch (error) {
+      // Loading interrupted or panorama not found: give control back.
+      console.warn(error);
+    } finally {
+      transition = null;
+      done();
+    }
+  }
+
+  /** Walks through the door from the current node to a linked node. */
+  function walkTo(nodeId: string, lookAt?: Angle) {
+    const from = currentNode();
+    const link = from.links.find((l) => l.to === nodeId)!;
+    const back = museum.getNode(nodeId)!.links.find((l) => l.to === from.id);
+    return move(nodeId, {
+      turnTo: { yaw: link.yaw, pitch: 0 },
+      // Each panorama has its own orientation: arrive facing away from the door we came through.
+      arrival: lookAt ?? { yaw: back ? back.yaw + 180 : link.yaw, pitch: 0 },
+      durationMs: WALK_MS,
+      distance: WALK_DISTANCE,
+      fromLink: tour.getCurrentNode()?.links?.find((l) => l.nodeId === nodeId),
+    });
+  }
+
+  /**
+   * Goes to a node (plan, room menu, deep link, live control), looking towards `lookAt`
+   * or, by default, the first showcase (or door) of the node. A linked node is reached through its door.
+   * Waits for a running move; if several are requested meanwhile, only the last one is made.
    */
   async function goTo(nodeId: string, { lookAt }: { lookAt?: Angle } = {}): Promise<void> {
     const target = museum.getNode(nodeId);
@@ -164,33 +206,13 @@ export function createTour(container: HTMLElement, options: TourOptions) {
     await idle();
     if (ticket !== request) return;
 
-    const view = lookAt ?? facing(target);
-    if (currentNode().id === nodeId) {
-      if (lookAt) await viewer.animate({ yaw: rad(view.yaw), pitch: rad(view.pitch), speed: 700 });
+    const from = currentNode();
+    if (from.id === nodeId) {
+      if (lookAt) await viewer.animate({ yaw: rad(lookAt.yaw), pitch: rad(lookAt.pitch), speed: 700 });
       return;
     }
-
-    beginTransition();
-    zoomBeforeTravel = viewer.getZoomLevel();
-    await veil.coverNow(museum.getRoom(target.room)!.color);
-    let arrived = false;
-    try {
-      arrived = await tour.setCurrentNode(nodeId, {
-        effect: 'none',
-        rotation: false,
-        showLoader: false,
-        rotateTo: { yaw: rad(view.yaw), pitch: rad(view.pitch) },
-        zoomTo: Math.min(100, zoomBeforeTravel + (prefersReducedMotion() ? 0 : JUMP_ZOOM)),
-      });
-    } catch (error) {
-      console.warn(error);
-    }
-    // Loading interrupted or panorama not found: no node-changed event, give control back.
-    if (!arrived) {
-      await veil.reveal(viewer, zoomBeforeTravel);
-      endTransition();
-    }
-    await idle();
+    if (from.links.some((l) => l.to === nodeId)) return walkTo(nodeId, lookAt);
+    return move(nodeId, { arrival: lookAt ?? facing(target), durationMs: JUMP_MS, distance: JUMP_DISTANCE });
   }
 
   /** Takes the visitor to an item's showcase (moving to its node if needed) and looks at it. */
