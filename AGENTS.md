@@ -13,8 +13,8 @@ Node.js ≥ 22.12 (`.nvmrc`).
 npm install
 npm run dev        # dev server on http://localhost:5173
 npm run typecheck  # TypeScript check
-npm run check:data # validate museum.json (schema, links, exhibits, files)
-npm run data:schema # regenerate museum.schema.json after editing src/data/schema.ts
+npm run check:data # validate the museum data (schema, links, exhibits, files)
+npm run data:schema # regenerate museum.schema.json and room.schema.json after editing src/data/schema.ts
 npm run build      # check:data + typecheck + production build to dist/
 npm run preview    # serve the production build
 ```
@@ -25,7 +25,7 @@ Run `npm run build` before opening a PR.
 
 | Layer | Location | Role |
 |---|---|---|
-| Content | `src/data/museum.json`, `public/panoramas/`, `public/images/` | Single source of truth: rooms, positions, links, exhibits |
+| Content | `src/data/museum.json`, `src/data/rooms/<id>.json`, `public/panoramas/`, `public/images/` | Single source of truth. `museum.json`: metadata and room order. One file per room: the room, its positions and the items exhibited in it |
 | Data | `src/data/` | Types, loading and validation of the content |
 | Viewer | `src/viewer/` | 360° tour (Photo Sphere Viewer), transitions |
 | UI | `src/ui/` | Panels, plan, navigation, chat |
@@ -37,7 +37,8 @@ Rules: content is read only through the data layer. The MCP tools and the AI gui
 
 - Everything in the repo is in **English**: code, comments, docs, commit messages. Only the user-facing UI and museum content are in French.
 - TypeScript, no framework. Keep modules small, one responsibility each.
-- Angles in `museum.json` are in degrees; `yaw` 0 = top of the plan.
+- Angles in the museum data are in degrees; `yaw` 0 = top of the plan.
+- Adding a room = adding `src/data/rooms/<id>.json` and its id to `rooms` in `museum.json`. The file name is the room id.
 - `three` stays pinned to the version used by Photo Sphere Viewer.
 - Secrets live in environment variables only.
 
@@ -54,6 +55,6 @@ Rules: content is read only through the data layer. The MCP tools and the AI gui
 - Open a feature PR against `main`.
 - Commit secrets (`.env`, API keys) or send the OpenRouter key to the browser.
 - Let an MCP tool or the AI guide modify museum content; actions only affect a visit, and require its visit code.
-- Hardcode rooms, positions or exhibits outside `museum.json`.
+- Hardcode rooms, positions or exhibits outside the museum data files (`src/data/museum.json`, `src/data/rooms/`).
 - Upgrade `three` independently of Photo Sphere Viewer.
 - Present a fictional invention as a real fact.
