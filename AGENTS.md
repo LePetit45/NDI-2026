@@ -1,0 +1,57 @@
+# AGENTS.md
+
+## Project
+
+Virtual museum of humanity's achievements (2006-2046), visited like Street View: 360° panoramas linked in a graph, clickable exhibits, an in-site AI guide, and an MCP server that lets external AI assistants query the museum and drive a live visit.
+Full requirements: [`docs/spec.md`](docs/spec.md). Reference prototype: branch `poc`.
+
+## Commands
+
+Node.js ≥ 22.12 (`.nvmrc`).
+
+```bash
+npm install
+npm run dev        # dev server on http://localhost:5173
+npm run typecheck  # TypeScript check
+npm run build      # typecheck + production build to dist/
+npm run preview    # serve the production build
+```
+
+Run `npm run build` before opening a PR.
+
+## Layers
+
+| Layer | Location | Role |
+|---|---|---|
+| Content | `src/data/museum.json`, `public/panoramas/`, `public/images/` | Single source of truth: rooms, positions, links, exhibits |
+| Data | `src/data/` | Types, loading and validation of the content |
+| Viewer | `src/viewer/` | 360° tour (Photo Sphere Viewer), transitions |
+| UI | `src/ui/` | Panels, plan, navigation, chat |
+| Server *(planned)* | `server/` | Serves the site, API, realtime events (SSE), MCP endpoint, AI guide |
+
+Rules: content is read only through the data layer. The MCP tools and the AI guide share the same server functions. Rooms, positions and exhibits are never hardcoded.
+
+## Conventions
+
+- Everything in the repo is in **English**: code, comments, docs, commit messages. Only the user-facing UI and museum content are in French.
+- TypeScript, no framework. Keep modules small, one responsibility each.
+- Angles in `museum.json` are in degrees; `yaw` 0 = top of the plan.
+- `three` stays pinned to the version used by Photo Sphere Viewer.
+- Secrets live in environment variables only.
+
+## Git workflow
+
+- `main`: **releases only**. Updated by a PR `dev` → `main`, then tagged (`v0.1.0`, …). Portainer deploys from `main`.
+- `dev`: integration branch.
+- Every change starts from `dev` on a branch named `feature/<topic>`, `fix/<topic>` or `docs/<topic>`, and ends with a PR into `dev`.
+- Commits follow [Conventional Commits](https://www.conventionalcommits.org/): `feat(mcp): add move_visitor tool`.
+
+## Never
+
+- Push directly to `main` or `dev`, or force-push a shared branch.
+- Open a feature PR against `main`.
+- Commit secrets (`.env`, API keys) or send the OpenRouter key to the browser.
+- Let an MCP tool or the AI guide modify museum content; actions only affect a visit, and require its visit code.
+- Hardcode rooms, positions or exhibits outside `museum.json`.
+- Upgrade `three` independently of Photo Sphere Viewer.
+- Present a fictional invention as a real fact.
