@@ -1,0 +1,59 @@
+{
+  "$schema": "../room.schema.json",
+  "id": "espace",
+  "kind": "theme",
+  "name": "Espace",
+  "tagline": "Habiter au-delà du ciel",
+  "color": "#3f6f9f",
+  "entryNode": "espace-entree",
+  "nodes": [
+    {
+      "id": "espace-entree",
+      "name": "Entrée de la salle Espace",
+      "panorama": null,
+      "plan": { "x": 34, "y": 59 },
+      "links": [{ "to": "hall" }, { "to": "espace-fond" }],
+      "markers": [{ "item": "ondes-gravitationnelles", "yaw": -30, "pitch": 4 }]
+    },
+    {
+      "id": "espace-fond",
+      "name": "Observatoire",
+      "panorama": null,
+      "plan": { "x": 21, "y": 67 },
+      "links": [{ "to": "espace-entree" }, { "to": "ia-fond" }],
+      "markers": [{ "item": "ingenuity", "yaw": -150, "pitch": 4 }, { "item": "base-lunaire", "yaw": -75, "pitch": 4 }]
+    }
+  ],
+  "items": [
+    {
+      "id": "ondes-gravitationnelles",
+      "source": "reel",
+      "year": 2015,
+      "title": "Ondes gravitationnelles",
+      "authors": "Collaborations LIGO et Virgo",
+      "summary": "Première détection directe des vibrations de l'espace-temps, émises par la fusion de deux trous noirs, un siècle après la prédiction d'Einstein.",
+      "anecdote": "Le signal capté ne durait qu'une fraction de seconde.",
+      "image": null
+    },
+    {
+      "id": "ingenuity",
+      "source": "reel",
+      "year": 2021,
+      "title": "Ingenuity, l'hélicoptère martien",
+      "authors": "NASA / JPL",
+      "summary": "Premier vol motorisé et contrôlé sur une autre planète, dans l'atmosphère très ténue de Mars.",
+      "anecdote": "Prévu pour 5 vols, il en a réalisé plus de 70.",
+      "image": null
+    },
+    {
+      "id": "base-lunaire",
+      "source": "fiction",
+      "year": 2043,
+      "title": "Base lunaire Shackleton-1",
+      "authors": "Coopération spatiale internationale",
+      "summary": "Le premier habitat lunaire occupé en permanence, construit avec du régolithe imprimé en 3D.",
+      "anecdote": "Le premier repas cuisiné sur place était une omelette, ratée.",
+      "image": null
+    }
+  ]
+}

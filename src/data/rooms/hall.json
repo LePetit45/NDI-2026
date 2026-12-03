@@ -1,0 +1,27 @@
+{
+  "$schema": "../room.schema.json",
+  "id": "hall",
+  "kind": "hall",
+  "name": "Hall",
+  "tagline": "Choisissez votre chemin",
+  "color": "#b8ad96",
+  "entryNode": "hall",
+  "nodes": [
+    {
+      "id": "hall",
+      "name": "Centre du hall",
+      "panorama": null,
+      "plan": { "x": 50, "y": 50 },
+      "links": [
+        { "to": "historique-entree" },
+        { "to": "ville-entree" },
+        { "to": "energie-entree" },
+        { "to": "sport-entree" },
+        { "to": "espace-entree" },
+        { "to": "ia-entree" }
+      ],
+      "markers": []
+    }
+  ],
+  "items": []
+}

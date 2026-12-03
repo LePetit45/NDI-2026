@@ -1,0 +1,49 @@
+{
+  "$schema": "../room.schema.json",
+  "id": "ia",
+  "kind": "theme",
+  "name": "IA",
+  "tagline": "Des machines qui pensent avec nous",
+  "color": "#7a6bb0",
+  "entryNode": "ia-entree",
+  "nodes": [
+    {
+      "id": "ia-entree",
+      "name": "Entrée de la salle IA",
+      "panorama": null,
+      "plan": { "x": 34, "y": 41 },
+      "links": [{ "to": "hall" }, { "to": "ia-fond" }],
+      "markers": [{ "item": "alphafold", "yaw": -150, "pitch": 4 }]
+    },
+    {
+      "id": "ia-fond",
+      "name": "Atelier des esprits",
+      "panorama": null,
+      "plan": { "x": 21, "y": 33 },
+      "links": [{ "to": "ia-entree" }, { "to": "espace-fond" }],
+      "markers": [{ "item": "interprete-universel", "yaw": -30, "pitch": 4 }]
+    }
+  ],
+  "items": [
+    {
+      "id": "alphafold",
+      "source": "reel",
+      "year": 2020,
+      "title": "AlphaFold",
+      "authors": "Demis Hassabis, John Jumper (Google DeepMind)",
+      "summary": "Une IA qui prédit la forme 3D des protéines à partir de leur séquence, un problème resté ouvert pendant cinquante ans. Prix Nobel de chimie 2024.",
+      "anecdote": "Les prédictions de centaines de millions de protéines ont été rendues publiques gratuitement.",
+      "image": null
+    },
+    {
+      "id": "interprete-universel",
+      "source": "fiction",
+      "year": 2036,
+      "title": "L'interprète universel",
+      "authors": "Consortium Babel (Nairobi – Montréal)",
+      "summary": "Des lunettes qui sous-titrent en direct toutes les langues parlées et signées, y compris les langues rares.",
+      "anecdote": "La première conversation traduite s'est tenue entre deux grands-mères qui n'avaient aucune langue en commun.",
+      "image": null
+    }
+  ]
+}

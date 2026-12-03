@@ -1,0 +1,28 @@
+{
+  "$schema": "../room.schema.json",
+  "id": "historique",
+  "kind": "theme",
+  "name": "Historique",
+  "tagline": "D'où l'on vient, pour comprendre où l'on va",
+  "color": "#a0785a",
+  "entryNode": "historique-entree",
+  "nodes": [
+    {
+      "id": "historique-entree",
+      "name": "Entrée de la salle Historique",
+      "panorama": null,
+      "plan": { "x": 50, "y": 32 },
+      "links": [{ "to": "hall" }, { "to": "historique-fond" }],
+      "markers": []
+    },
+    {
+      "id": "historique-fond",
+      "name": "Galerie des archives",
+      "panorama": null,
+      "plan": { "x": 50, "y": 16 },
+      "links": [{ "to": "historique-entree" }, { "to": "ville-fond" }],
+      "markers": []
+    }
+  ],
+  "items": []
+}

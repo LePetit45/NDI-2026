@@ -170,25 +170,32 @@ Un README dédié explique comment brancher le serveur depuis Claude (connecteur
 
 ## 6. Données
 
-- Le contenu du musée tient dans **un fichier `museum.json`** versionné dans le dépôt : source unique de vérité.
-- Il est lu par le serveur, qui le sert au site (`/api/museum`) et l'utilise pour les tools MCP. Modifier le contenu = modifier le fichier, puis redéployer.
-- Il est **validé automatiquement** (schéma + cohérence) au démarrage et dans la CI : liens vers des positions existantes, liens retour présents, vitrines vers des inventions existantes, identifiants uniques.
+- Le contenu du musée est versionné dans le dépôt, dans `src/data/` : source unique de vérité.
+  - `museum.json` : titre, sous-titre, position de départ et **ordre des salles**.
+  - `rooms/<id>.json` : **un fichier par salle**, avec la salle, ses positions et les inventions qui y sont exposées. Le nom du fichier est l'identifiant de la salle.
+- Ajouter une salle = créer son fichier et ajouter son identifiant dans `museum.json`.
+- Les liens entre salles se font par identifiant de position (`"to": "sport-fond"`) : les identifiants de positions et d'inventions sont uniques dans tout le musée.
+- Les données sont lues par le serveur, qui les sert au site (`/api/museum`) et les utilise pour les tools MCP. Modifier le contenu = modifier les fichiers, puis redéployer.
+- Elles sont **validées automatiquement** (schéma + cohérence) au démarrage et dans la CI (`npm run check:data`) : chaque salle listée a son fichier, liens vers des positions existantes, liens retour présents, vitrines vers des inventions existantes, identifiants uniques. Les erreurs indiquent le fichier concerné.
 - Angles en degrés. Convention : `yaw` = direction sur le plan (0 = haut du plan), `pitch` = 0 à l'horizon.
 
-Structure (reprise du POC, à affiner) :
+Structure :
 
 ```jsonc
-{
-  "meta":   { "title": "…", "startNode": "hall" },
-  "rooms":  [{ "id": "energie", "name": "Énergie", "tagline": "…", "color": "#…" }],
-  "nodes":  [{ "id": "energie-entree", "room": "energie", "name": "…",
-               "panorama": "/panoramas/energie-entree.webp",
-               "plan": { "x": 38, "y": 66 },
-               "links":   [{ "to": "hall", "yaw": 36, "pitch": -5 }],
-               "markers": [{ "item": "perovskite", "yaw": -54, "pitch": 4 }] }],
-  "items":  [{ "id": "perovskite", "title": "…", "year": 2009, "authors": "…",
-               "summary": "…", "anecdote": "…", "image": null, "source": "reel" }]
-}
+// src/data/museum.json
+{ "meta": { "title": "…", "subtitle": "…", "startNode": "hall" },
+  "rooms": ["hall", "historique", "ville", "energie", "sport", "espace", "ia"] }
+
+// src/data/rooms/energie.json
+{ "id": "energie", "kind": "theme", "name": "Énergie", "tagline": "…", "color": "#d39b2a",
+  "entryNode": "energie-entree",
+  "nodes": [{ "id": "energie-entree", "name": "…",
+              "panorama": "/panoramas/energie-entree.webp",
+              "plan": { "x": 66, "y": 59 },
+              "links":   [{ "to": "hall" }, { "to": "energie-fond", "yaw": 36 }],
+              "markers": [{ "item": "essor-photovoltaique", "yaw": -54, "pitch": 4 }] }],
+  "items": [{ "id": "essor-photovoltaique", "title": "…", "year": 2008, "authors": "…",
+              "summary": "…", "anecdote": "…", "image": null, "source": "reel" }] }
 ```
 
 ## 7. Panoramas
@@ -214,7 +221,7 @@ Structure (reprise du POC, à affiner) :
 | Serveur | Node.js + TypeScript : sert le site buildé, l'API (`/api`), le flux temps réel (SSE) et le MCP (`/mcp`) |
 | MCP | SDK officiel TypeScript (`@modelcontextprotocol/sdk`), transport Streamable HTTP |
 | Guide IA | OpenRouter (API compatible OpenAI) avec appel de tools |
-| Données | `museum.json` versionné ; visites en cours en mémoire (pas de base de données) |
+| Données | `src/data/museum.json` + un fichier JSON par salle, versionnés ; visites en cours en mémoire (pas de base de données) |
 | Déploiement | Image Docker + `docker-compose.yml`, stack Portainer en GitOps sur la branche `main`, HTTPS assuré par le reverse proxy existant |
 
 Variables d'environnement (à compléter) : `PUBLIC_URL`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `VISIT_TTL_MINUTES`, `RATE_LIMIT_*`.

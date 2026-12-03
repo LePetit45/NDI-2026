@@ -1,0 +1,62 @@
+{
+  "$schema": "../room.schema.json",
+  "id": "energie",
+  "kind": "theme",
+  "name": "Énergie",
+  "tagline": "Allumer le monde sans l'éteindre",
+  "color": "#d39b2a",
+  "entryNode": "energie-entree",
+  "nodes": [
+    {
+      "id": "energie-entree",
+      "name": "Entrée de la salle Énergie",
+      "panorama": null,
+      "plan": { "x": 66, "y": 59 },
+      "links": [{ "to": "hall" }, { "to": "energie-fond" }],
+      "markers": [{ "item": "perovskite", "yaw": 30, "pitch": 4 }]
+    },
+    {
+      "id": "energie-fond",
+      "name": "Galerie de la fusion",
+      "panorama": null,
+      "plan": { "x": 79, "y": 67 },
+      "links": [{ "to": "energie-entree" }, { "to": "sport-fond" }],
+      "markers": [
+        { "item": "fusion-nif", "yaw": 90, "pitch": 4 },
+        { "item": "batterie-quartier", "yaw": 165, "pitch": 4 }
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "perovskite",
+      "source": "reel",
+      "year": 2009,
+      "title": "Cellule solaire pérovskite",
+      "authors": "Équipe de Tsutomu Miyasaka (Japon)",
+      "summary": "Un matériau cristallin bon marché qui convertit la lumière en électricité. Parti de quelques pour cent de rendement, il s'est rapproché en une dizaine d'années des records du silicium.",
+      "anecdote": "Les premières cellules se dégradaient en quelques minutes à l'air libre.",
+      "image": null
+    },
+    {
+      "id": "fusion-nif",
+      "source": "reel",
+      "year": 2022,
+      "title": "Ignition de la fusion",
+      "authors": "National Ignition Facility (Livermore, États-Unis)",
+      "summary": "Pour la première fois, une réaction de fusion par laser produit plus d'énergie que celle apportée au combustible par les lasers.",
+      "anecdote": "La capsule de combustible était plus petite qu'un grain de poivre.",
+      "image": null
+    },
+    {
+      "id": "batterie-quartier",
+      "source": "fiction",
+      "year": 2031,
+      "title": "Batterie de quartier au sodium",
+      "authors": "Coopérative Lumen (Lyon)",
+      "summary": "Des batteries au sel installées sous les trottoirs stockent l'énergie solaire de la journée pour tout un quartier.",
+      "anecdote": "Le prototype a été testé sous un terrain de pétanque, sans que personne ne s'en aperçoive.",
+      "image": null
+    }
+  ]
+}

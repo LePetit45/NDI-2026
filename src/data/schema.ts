@@ -1,4 +1,4 @@
-// Shape of museum.json, the single source of truth of the museum.
+// Shape of the museum data: src/data/museum.json (index) and src/data/rooms/<id>.json (one file per room).
 // TypeScript types are inferred from these schemas: never declare them by hand.
 // Cross-references (links, markers, entry nodes…) are checked in validate.ts.
 
@@ -80,13 +80,32 @@ export const ItemSchema = z.strictObject({
     .describe('Internal, never displayed: reel (up to 2026, facts checked by a human) or fiction (2027 and later).'),
 });
 
-export const MuseumSchema = z.strictObject({
+const MetaSchema = z.strictObject({
+  title: Text(100),
+  subtitle: Text(100),
+  startNode: Id.describe('Node where a new visit starts.'),
+});
+
+/** src/data/museum.json: museum metadata and the ordered list of rooms. */
+export const MuseumIndexSchema = z.strictObject({
   $schema: z.string().optional(),
-  meta: z.strictObject({
-    title: Text(100),
-    subtitle: Text(100),
-    startNode: Id.describe('Node where a new visit starts.'),
-  }),
+  meta: MetaSchema,
+  rooms: z
+    .array(Id)
+    .min(1)
+    .describe('Room ids, in display order. Each one is described in src/data/rooms/<id>.json.'),
+});
+
+/** src/data/rooms/<id>.json: one room, its nodes and the items exhibited in it. */
+export const RoomFileSchema = RoomSchema.extend({
+  $schema: z.string().optional(),
+  nodes: z.array(NodeSchema.omit({ room: true })).min(1).describe('Nodes of the room. Their room is the file.'),
+  items: z.array(ItemSchema).default([]).describe('Items exhibited in this room (each one by a marker of a node).'),
+});
+
+/** The whole museum, assembled from museum.json and the room files. */
+export const MuseumSchema = z.strictObject({
+  meta: MetaSchema,
   rooms: z.array(RoomSchema).min(1),
   nodes: z.array(NodeSchema).min(1),
   items: z.array(ItemSchema),

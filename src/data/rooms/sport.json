@@ -1,0 +1,28 @@
+{
+  "$schema": "../room.schema.json",
+  "id": "sport",
+  "kind": "theme",
+  "name": "Sport",
+  "tagline": "Plus haut, plus vite, plus juste",
+  "color": "#c0573e",
+  "entryNode": "sport-entree",
+  "nodes": [
+    {
+      "id": "sport-entree",
+      "name": "Entrée de la salle Sport",
+      "panorama": null,
+      "plan": { "x": 50, "y": 68 },
+      "links": [{ "to": "hall" }, { "to": "sport-fond" }],
+      "markers": []
+    },
+    {
+      "id": "sport-fond",
+      "name": "Galerie des records",
+      "panorama": null,
+      "plan": { "x": 50, "y": 84 },
+      "links": [{ "to": "sport-entree" }, { "to": "energie-fond" }],
+      "markers": []
+    }
+  ],
+  "items": []
+}

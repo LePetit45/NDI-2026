@@ -1,9 +1,17 @@
-// Museum data for the site. museum.json is bundled for now; it will come from `/api/museum` once the server exists.
+// Museum data for the site. The JSON files are bundled for now; they will come from `/api/museum` once the server exists.
 
-import raw from './museum.json';
-import { createMuseum, formatIssues } from './museum.ts';
+import index from './museum.json';
+import { formatIssues, loadMuseum } from './museum.ts';
 
-export const museum = createMuseum(raw);
+/** Content of src/data/rooms/<id>.json, keyed by room id. */
+const roomFiles = Object.fromEntries(
+  Object.entries(import.meta.glob<unknown>('./rooms/*.json', { eager: true, import: 'default' })).map(([path, room]) => [
+    path.slice('./rooms/'.length, -'.json'.length),
+    room,
+  ]),
+);
+
+export const museum = loadMuseum(index, roomFiles);
 
 if (import.meta.env.DEV && museum.warnings.length > 0)
-  console.warn(`museum.json: ${museum.warnings.length} warning(s)\n${formatIssues(museum.warnings)}`);
+  console.warn(`museum data: ${museum.warnings.length} warning(s)\n${formatIssues(museum.warnings)}`);
