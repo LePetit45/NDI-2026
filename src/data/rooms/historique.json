@@ -11,21 +11,21 @@
       "id": "historique-entree",
       "name": "Entrée de la salle Historique",
       "panorama": null,
-      "plan": { "x": 50, "y": 32 },
+      "plan": { "x": 58, "y": 21 },
       "links": [{ "to": "hall" }, { "to": "historique-fond" }],
       "markers": [
-        { "item": "twitter-reseaux-sociaux", "yaw": -90, "pitch": 4 },
-        { "item": "accord-de-paris", "yaw": 90, "pitch": 4 }
+        { "item": "twitter-reseaux-sociaux", "yaw": -20, "pitch": 4 },
+        { "item": "accord-de-paris", "yaw": 50, "pitch": 4 }
       ]
     },
     {
       "id": "historique-fond",
       "name": "Galerie des archives",
       "panorama": null,
-      "plan": { "x": 50, "y": 16 },
-      "links": [{ "to": "historique-entree" }, { "to": "ville-fond" }],
+      "plan": { "x": 71, "y": 29 },
+      "links": [{ "to": "historique-entree" }, { "to": "energie-entree" }],
       "markers": [
-        { "item": "ia-generative-societe", "yaw": -30, "pitch": 4 },
+        { "item": "ia-generative-societe", "yaw": -135, "pitch": 4 },
         { "item": "traites-identite-numerique", "yaw": 45, "pitch": 4 }
       ]
     }

@@ -11,17 +11,17 @@
       "id": "ville-entree",
       "name": "Entrée de la salle Ville",
       "panorama": null,
-      "plan": { "x": 66, "y": 41 },
-      "links": [{ "to": "hall" }, { "to": "ville-fond" }],
-      "markers": [{ "item": "lusail-2006", "yaw": -30, "pitch": 4 }, { "item": "lusail-2026", "yaw": 150, "pitch": 4 }]
+      "plan": { "x": 29, "y": 29 },
+      "links": [{ "to": "sport-fond" }, { "to": "ville-fond" }],
+      "markers": [{ "item": "lusail-2006", "yaw": -45, "pitch": 4 }, { "item": "lusail-2026", "yaw": 135, "pitch": 4 }]
     },
     {
       "id": "ville-fond",
       "name": "Balcon sur Lusail",
       "panorama": null,
-      "plan": { "x": 79, "y": 33 },
-      "links": [{ "to": "ville-entree" }, { "to": "historique-fond" }],
-      "markers": [{ "item": "lusail-2046", "yaw": 90, "pitch": 4 }]
+      "plan": { "x": 42, "y": 21 },
+      "links": [{ "to": "ville-entree" }, { "to": "hall" }],
+      "markers": [{ "item": "lusail-2046", "yaw": 20, "pitch": 4 }]
     }
   ],
   "items": [
