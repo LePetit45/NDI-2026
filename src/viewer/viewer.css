@@ -1,0 +1,76 @@
+/* 360° viewer: showcase markers, Photo Sphere Viewer overrides. */
+
+.viewer {
+  position: absolute;
+  inset: 0;
+  background: #f3f1ec;
+}
+
+/* Showcase markers. */
+.hotspot {
+  --c: #2b2823;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  cursor: pointer;
+}
+.hotspot__dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--c);
+  border: 3px solid #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  transition: transform 0.25s ease;
+}
+.hotspot::before {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--c);
+  animation: hotspot-pulse 2.4s ease-out infinite;
+}
+.hotspot__year {
+  position: absolute;
+  top: 100%;
+  margin-top: -8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #2b2823;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  font: 600 12px/1.4 system-ui, sans-serif;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.hotspot:hover .hotspot__dot {
+  transform: scale(1.25);
+}
+@keyframes hotspot-pulse {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hotspot::before {
+    animation: none;
+  }
+}
+
+/* Photo Sphere Viewer tooltips and arrows. */
+.psv-tooltip {
+  font-family: system-ui, sans-serif;
+  border-radius: 8px;
+}
+.psv-virtual-tour-arrow {
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
+}

@@ -178,7 +178,7 @@ Un README dédié explique comment brancher le serveur depuis Claude (connecteur
 - Les liens entre salles se font par identifiant de position (`"to": "sport-fond"`) : les identifiants de positions et d'inventions sont uniques dans tout le musée.
 - Les données sont lues par le serveur, qui les sert au site (`/api/museum`) et les utilise pour les tools MCP. Modifier le contenu = modifier les fichiers, puis redéployer.
 - Elles sont **validées automatiquement** (schéma + cohérence) au démarrage et dans la CI (`npm run check:data`) : chaque salle listée a son fichier, liens vers des positions existantes, liens retour présents, vitrines vers des inventions existantes, identifiants uniques. Les erreurs indiquent le fichier concerné.
-- Angles en degrés. Convention : `yaw` = direction sur le plan (0 = haut du plan), `pitch` = 0 à l'horizon.
+- Angles en degrés, `pitch` = 0 à l'horizon. Pour une position avec un vrai panorama, `yaw` se mesure sur l'image (0 = centre de l'image, positif vers la droite) : les portes et vitrines s'y calent. Pour un panorama provisoire, `yaw` = direction sur le plan (0 = haut du plan), et un lien sans `yaw` pointe vers sa cible sur le plan.
 
 Structure :
 
@@ -205,7 +205,7 @@ Structure :
 
 - Image **équirectangulaire 2:1**, 4096 × 2048 minimum, 8192 × 4096 visé si le poids reste raisonnable. WebP, ~1-3 Mo.
 - Les panoramas montrent des **salles vides** (architecture, lumière, socles et cimaises vides). Les inventions sont **superposées par le site** (vitrines, cartels, visuels) à partir des données. Changer le contenu ne demande donc jamais de refaire une image.
-- Toutes les positions sont orientées de la même façon (0° = haut du plan), pour que les transitions soient cohérentes.
+- Chaque panorama a sa propre orientation : les angles des portes et des vitrines sont relevés sur l'image (§ 6). À l'arrivée par une porte, le visiteur regarde à l'opposé de la porte par laquelle il est entré, donc dans le sens de la marche.
 
 ### 7.2 Production
 

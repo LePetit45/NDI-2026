@@ -15,7 +15,7 @@ const Yaw = z
   .number()
   .min(-180)
   .max(180)
-  .describe('Horizontal angle in degrees: direction on the plan, 0 = top of the plan, positive = clockwise.');
+  .describe('Horizontal angle in degrees, positive = clockwise. On a real panorama: 0 = centre of the image. On a placeholder: direction on the plan, 0 = top of the plan.');
 const Pitch = z.number().min(-90).max(90).describe('Vertical angle in degrees: 0 = horizon, positive = up.');
 
 export const MUSEUM_YEARS = { min: 2006, max: 2046 } as const;
@@ -36,7 +36,7 @@ export const RoomSchema = z.strictObject({
 
 export const LinkSchema = z.strictObject({
   to: Id.describe('Id of the target node.'),
-  yaw: Yaw.optional().describe('Direction of the door. Omit it to use the direction of the target on the plan.'),
+  yaw: Yaw.optional().describe('Direction of the door, measured on the panorama (0 = centre of the image). Omit it to use the direction of the target on the plan (placeholder panoramas).'),
   pitch: Pitch.default(-5),
 });
 

@@ -1,0 +1,278 @@
+// 360° tour: Photo Sphere Viewer with the Virtual Tour and Markers plugins, fed by the museum data.
+// Turns nodes into panoramas, links into arrows and markers into clickable showcases,
+// and runs the Street View-like moves between positions (spec V2, V3, V4, V6).
+
+import { Viewer } from '@photo-sphere-viewer/core';
+import { MarkersPlugin } from '@photo-sphere-viewer/markers-plugin';
+import { VirtualTourPlugin } from '@photo-sphere-viewer/virtual-tour-plugin';
+import type { VirtualTourLink, VirtualTourNode } from '@photo-sphere-viewer/virtual-tour-plugin';
+import '@photo-sphere-viewer/core/index.css';
+import '@photo-sphere-viewer/markers-plugin/index.css';
+import '@photo-sphere-viewer/virtual-tour-plugin/index.css';
+import './viewer.css';
+
+import { angleGap } from '../data/geometry.ts';
+import type { Item, Museum, MuseumNode } from '../data/museum.ts';
+import { isNarrowScreen, prefersReducedMotion, rad } from './motion.ts';
+import { placeholderPanorama } from './placeholder.ts';
+import { createWalk } from './walk.ts';
+
+/** View direction in degrees, in the frame of the node's panorama (same as the museum data). */
+export type Angle = { yaw: number; pitch: number };
+
+export type TourOptions = {
+  museum: Museum;
+  startNode: string;
+  /** Initial view direction. Defaults to the first showcase (or door) of the start node. */
+  lookAt?: Angle;
+  /** The visitor arrived at a node (also called for the start node, without `previous`). */
+  onNodeChanged?: (node: MuseumNode, previous: MuseumNode | undefined) => void;
+  /** The visitor clicked a showcase. */
+  onItemSelected?: (item: Item, node: MuseumNode) => void;
+};
+
+export type Tour = ReturnType<typeof createTour>;
+
+/** Turn towards the door before walking through it, for a half turn (ms). */
+const TURN_MS = 600;
+/** Walk to a linked position: forward move + cross-fade (ms). */
+const WALK_MS = 1100;
+/** Length of the walk, as a fraction of the panorama sphere radius. */
+const WALK_DISTANCE = 0.45;
+/** Jump to a distant position (plan, room menu, deep link, live control): shorter move (ms). */
+const JUMP_MS = 900;
+const JUMP_DISTANCE = 0.25;
+/** With reduced motion: plain cross-fade (ms). */
+const REDUCED_MS = 300;
+/** Minimum zoom when looking at a showcase (0-100). */
+const ITEM_ZOOM = 55;
+
+type Move = {
+  /** Direction to turn to before moving (the door). */
+  turnTo?: Angle;
+  /** View direction on arrival, in the new panorama. */
+  arrival: Angle;
+  durationMs: number;
+  distance: number;
+  fromLink?: VirtualTourLink;
+};
+
+export function createTour(container: HTMLElement, options: TourOptions) {
+  const { museum } = options;
+  const start = museum.getNode(options.startNode);
+  if (!start) throw new Error(`unknown start node "${options.startNode}"`);
+
+  /** Wider view in portrait (phone) to see more of the room. */
+  const baseZoom = isNarrowScreen() ? 5 : 25;
+  const initialView = options.lookAt ?? facing(start);
+
+  /** Resolves when the running move is over. null when idle. */
+  let transition: Promise<void> | null = null;
+  /** Incremented by every goTo(): only the latest request is carried out. */
+  let request = 0;
+
+  async function idle() {
+    while (transition) await transition;
+  }
+
+  const viewer = new Viewer({
+    container,
+    navbar: false,
+    defaultZoomLvl: baseZoom,
+    defaultYaw: rad(initialView.yaw),
+    defaultPitch: rad(initialView.pitch),
+    keyboard: 'always',
+    touchmoveTwoFingers: false,
+    mousewheelCtrlKey: false,
+    loadingTxt: '',
+    plugins: [
+      MarkersPlugin,
+      VirtualTourPlugin.withConfig({
+        dataMode: 'server',
+        positionMode: 'manual',
+        renderMode: '3d',
+        startNodeId: start.id,
+        preload: true,
+        getNode: (id) => toPsvNode(museum, museum.getNode(id)!),
+        getLinkTooltip: (_content, link) => {
+          const target = museum.getNode(link.nodeId)!;
+          return `<strong>${escapeHtml(museum.getRoom(target.room)!.name)}</strong><br>${escapeHtml(target.name)}`;
+        },
+        // First display only: every move goes through move().
+        transitionOptions: { effect: 'none', rotation: false, showLoader: true },
+      }),
+    ],
+  });
+
+  const tour = viewer.getPlugin<VirtualTourPlugin>(VirtualTourPlugin);
+  const markers = viewer.getPlugin<MarkersPlugin>(MarkersPlugin);
+  const walk = createWalk(viewer);
+
+  // Arrow clicks call setCurrentNode(id, null, link): route them through walkTo().
+  const setCurrentNode = tour.setCurrentNode.bind(tour);
+  tour.setCurrentNode = (nodeId, transitionOptions, fromLink) => {
+    if (!fromLink || transitionOptions) return setCurrentNode(nodeId, transitionOptions, fromLink);
+    if (transition) return Promise.resolve(false);
+    return walkTo(nodeId).then(() => true);
+  };
+
+  tour.addEventListener('node-changed', ({ node, data }) => {
+    options.onNodeChanged?.(node.data as MuseumNode, data.fromNode?.data as MuseumNode | undefined);
+  });
+
+  markers.addEventListener('select-marker', ({ marker }) => {
+    const item = museum.getItem(marker.data.itemId as string);
+    if (!item) return;
+    markers.hideMarkerTooltip(marker.id);
+    lookAtShowcase(marker.config.position as { yaw: number; pitch: number });
+    options.onItemSelected?.(item, currentNode());
+  });
+
+  function currentNode(): MuseumNode {
+    return (tour.getCurrentNode()?.data as MuseumNode | undefined) ?? start!;
+  }
+
+  function lookAtShowcase(position: { yaw: number; pitch: number }) {
+    return viewer.animate({ ...position, zoom: Math.max(viewer.getZoomLevel(), ITEM_ZOOM), speed: 700 });
+  }
+
+  /**
+   * Street View-like move: turn towards the door, then walk forward while the next panorama fades in,
+   * aligned so that the visitor arrives looking towards `arrival`.
+   */
+  async function move(nodeId: string, { turnTo, arrival, durationMs, distance, fromLink }: Move) {
+    let done = () => {};
+    transition = new Promise((resolve) => (done = resolve));
+    const reduced = prefersReducedMotion();
+    try {
+      if (turnTo) {
+        const position = { yaw: rad(turnTo.yaw), pitch: rad(turnTo.pitch) };
+        // The turn lasts with the angle, from nothing (already facing the door) to TURN_MS (half a turn).
+        const angle = Math.max(angleGap(view().yaw, turnTo.yaw), Math.abs(view().pitch - turnTo.pitch));
+        if (reduced || angle < 2) viewer.rotate(position);
+        else await viewer.animate({ ...position, speed: Math.round(TURN_MS * (0.4 + (0.6 * angle) / 180)) });
+      }
+      const ms = reduced ? REDUCED_MS : durationMs;
+      const disarm = walk.arm(ms, reduced ? 0 : distance);
+      try {
+        await setCurrentNode(
+          nodeId,
+          {
+            effect: 'fade',
+            rotation: false,
+            showLoader: false,
+            speed: ms,
+            rotateTo: { yaw: rad(arrival.yaw), pitch: rad(arrival.pitch) },
+            zoomTo: undefined,
+          },
+          fromLink,
+        );
+      } finally {
+        disarm();
+      }
+    } catch (error) {
+      // Loading interrupted or panorama not found: give control back.
+      console.warn(error);
+    } finally {
+      transition = null;
+      done();
+    }
+  }
+
+  /** Walks through the door from the current node to a linked node. */
+  function walkTo(nodeId: string, lookAt?: Angle) {
+    const from = currentNode();
+    const link = from.links.find((l) => l.to === nodeId)!;
+    const back = museum.getNode(nodeId)!.links.find((l) => l.to === from.id);
+    return move(nodeId, {
+      turnTo: { yaw: link.yaw, pitch: 0 },
+      // Each panorama has its own orientation: arrive facing away from the door we came through.
+      arrival: lookAt ?? { yaw: back ? back.yaw + 180 : link.yaw, pitch: 0 },
+      durationMs: WALK_MS,
+      distance: WALK_DISTANCE,
+      fromLink: tour.getCurrentNode()?.links?.find((l) => l.nodeId === nodeId),
+    });
+  }
+
+  /**
+   * Goes to a node (plan, room menu, deep link, live control), looking towards `lookAt`
+   * or, by default, the first showcase (or door) of the node. A linked node is reached through its door.
+   * Waits for a running move; if several are requested meanwhile, only the last one is made.
+   */
+  async function goTo(nodeId: string, { lookAt }: { lookAt?: Angle } = {}): Promise<void> {
+    const target = museum.getNode(nodeId);
+    if (!target) throw new Error(`unknown node "${nodeId}"`);
+    const ticket = ++request;
+    await idle();
+    if (ticket !== request) return;
+
+    const from = currentNode();
+    if (from.id === nodeId) {
+      if (lookAt) await viewer.animate({ yaw: rad(lookAt.yaw), pitch: rad(lookAt.pitch), speed: 700 });
+      return;
+    }
+    if (from.links.some((l) => l.to === nodeId)) return walkTo(nodeId, lookAt);
+    return move(nodeId, { arrival: lookAt ?? facing(target), durationMs: JUMP_MS, distance: JUMP_DISTANCE });
+  }
+
+  /** Takes the visitor to an item's showcase (moving to its node if needed) and looks at it. */
+  async function showItem(itemId: string): Promise<void> {
+    const location = museum.locate(itemId);
+    if (!location) throw new Error(`unknown item "${itemId}"`);
+    const { node, marker } = location;
+    if (currentNode().id !== node.id) await goTo(node.id, { lookAt: marker });
+    await idle();
+    await lookAtShowcase({ yaw: rad(marker.yaw), pitch: rad(marker.pitch) });
+  }
+
+  /** Current view direction, in degrees. */
+  function view(): Angle {
+    const { yaw, pitch } = viewer.getPosition();
+    const deg = (r: number) => (r * 180) / Math.PI;
+    const y = deg(yaw);
+    return { yaw: y > 180 ? y - 360 : y, pitch: deg(pitch) };
+  }
+
+  return {
+    viewer,
+    baseZoom,
+    currentNode,
+    view,
+    goTo,
+    showItem,
+    destroy: () => viewer.destroy(),
+  };
+}
+
+/** Default view direction when arriving at a node: its first showcase, else its first door. */
+function facing(node: MuseumNode): Angle {
+  const target = node.markers[0] ?? node.links[0];
+  return { yaw: target?.yaw ?? 0, pitch: 0 };
+}
+
+/** Museum node → Photo Sphere Viewer node. */
+async function toPsvNode(museum: Museum, node: MuseumNode): Promise<VirtualTourNode> {
+  const room = museum.getRoom(node.room)!;
+  return {
+    id: node.id,
+    name: node.name,
+    panorama: node.panorama ?? (await placeholderPanorama(museum, node)),
+    links: node.links.map((l) => ({ nodeId: l.to, position: { yaw: rad(l.yaw), pitch: rad(l.pitch) } })),
+    markers: node.markers.map((m) => {
+      const item = museum.getItem(m.item)!;
+      return {
+        id: `${node.id}::${m.item}`,
+        position: { yaw: rad(m.yaw), pitch: rad(m.pitch) },
+        html: `<span class="hotspot" style="--c:${room.color}"><span class="hotspot__dot"></span><span class="hotspot__year">${item.year}</span></span>`,
+        anchor: 'center center',
+        tooltip: { content: escapeHtml(item.title), position: 'top center' },
+        data: { itemId: m.item },
+      };
+    }),
+    data: node,
+  };
+}
+
+function escapeHtml(text: string): string {
+  return text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+}
