@@ -30,3 +30,4 @@ dist-ssr
 
 # Config locale Claude Code
 .claude/
+coverage/

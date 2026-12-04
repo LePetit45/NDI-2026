@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import type { AddressInfo } from 'node:net';
-import { after, test } from 'node:test';
+import { afterAll as after, test } from 'vitest';
 import { createApp } from './app.ts';
 import { GUIDE_LIMITS, trimHistory } from './guide.ts';
 import { connectGuideTools } from './guide-tools.ts';
