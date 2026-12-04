@@ -74,3 +74,15 @@
 .psv-virtual-tour-arrow {
   filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
 }
+
+/*
+ * Photo Sphere Viewer's container clips with `overflow: hidden`, which still lets the browser scroll it (when an
+ * element inside gets the focus): the panorama then moved up and its navbar, hidden below, showed as a grey band.
+ * `clip` cannot be scrolled at all. The navbar is disabled (tour.ts), so it is not displayed either.
+ */
+.psv-container {
+  overflow: clip;
+}
+.psv-navbar {
+  display: none;
+}
