@@ -78,9 +78,12 @@ data: {"type":"move","node":"espace-fond","lookAt":{"yaw":120,"pitch":2}}
 
 event: command
 data: {"type":"open","item":"fusion-nif","node":"energie-fond","lookAt":{"yaw":0,"pitch":0}}
+
+event: command
+data: {"type":"slot","node":"hall","lookAt":{"yaw":56,"pitch":-2},"room":"espace"}
 ```
 
-`lookAt` is the direction to face on arrival (the showcase of an exhibit); `null` means "look in the walking direction". A comment line (`: keepalive`) is sent every 25 s to keep proxies from closing the connection.
+`lookAt` is the direction to face on arrival (the showcase of an exhibit, or the slot machine); `null` means "look in the walking direction". `slot` plays the slot machine seen from `node`: its reels stop on `room`, drawn by the server, then the visitor is taken to that room. A comment line (`: keepalive`) is sent every 25 s to keep proxies from closing the connection.
 
 ## Configuration
 

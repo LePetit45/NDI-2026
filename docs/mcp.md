@@ -53,6 +53,7 @@ Names are in English (MCP convention); descriptions and results are in French, a
 | `get_visit_state` | read | `code` | Where the visitor is, the open sheet, the exhibit in front of them, exhibits here, exits, whether the site is open |
 | `move_visitor` | **action** | `code`, `destination` (room, position or exhibit id) | Moves the visitor live; an exhibit puts them in front of its showcase |
 | `open_exhibit` | **action** | `code`, `id` | Opens a sheet for the visitor, taking them to its showcase first |
+| `spin_slot_machine` | **action** | `code` | Plays the hall's slot machine for the visitor: the server draws a themed room at random, the visitor's screen turns to the machine, the lever is pulled, the reels stop on that room and the visitor is taken to its entrance. Returns the room drawn |
 
 Each exhibit (one picture and a text) has a `source`: `reel` (2006-2026, facts checked by a human) or `fiction` (2027-2046, imagined). The server instructions ask the AI never to present fiction as a real fact.
 

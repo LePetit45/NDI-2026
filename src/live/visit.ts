@@ -10,7 +10,8 @@ export type Angle = { yaw: number; pitch: number };
 /** Orders sent by the server (MCP tools, AI guide). Same shape as `Command` in `server/visits.ts`. */
 export type Command =
   | { type: 'move'; node: string; lookAt: Angle | null }
-  | { type: 'open'; item: string; node: string; lookAt: Angle };
+  | { type: 'open'; item: string; node: string; lookAt: Angle }
+  | { type: 'slot'; node: string; lookAt: Angle; room: string };
 
 /** `connecting`: no usable visit yet. `live`: the channel is open, an AI can drive the visit. `offline`: retrying. */
 export type LiveStatus = 'connecting' | 'live' | 'offline';
@@ -205,6 +206,8 @@ function parseCommand(data: string): Command | null {
       return { type: 'move', node: command.node, lookAt: command.lookAt };
     if (command.type === 'open' && typeof command.item === 'string' && typeof command.node === 'string' && isAngle(command.lookAt))
       return { type: 'open', item: command.item, node: command.node, lookAt: command.lookAt };
+    if (command.type === 'slot' && typeof command.node === 'string' && typeof command.room === 'string' && isAngle(command.lookAt))
+      return { type: 'slot', node: command.node, lookAt: command.lookAt, room: command.room };
   } catch {
     // Not JSON: ignored.
   }
