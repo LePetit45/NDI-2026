@@ -5,7 +5,8 @@ Node.js + TypeScript (run directly by Node, no build step) with Express. One pro
 | Route | Role |
 |---|---|
 | `/` | The built site (`dist/`), when it exists |
-| `/api/…` | Museum content and live visits, for the site |
+| `/stats` | Public statistics page (`stats.html`), in the built site |
+| `/api/…` | Museum content, live visits and audience counters, for the site |
 | `/mcp` | [MCP server](mcp.md) for AI assistants |
 | `/api/visits/:code/guide` | [AI guide](guide.md) of the site |
 
@@ -25,6 +26,7 @@ npm run build && npm start   # production: site + API + MCP on one port
 | `server/museum.ts` | Loads the museum data (`museum.json` + `rooms/<id>.json`) through the data layer |
 | `server/catalog.ts` | Read queries (rooms, search, sheet) |
 | `server/visits.ts` | Visits in memory: codes, expiry, real-time channels |
+| `server/stats.ts` | Anonymous audience counters, saved to `STATS_FILE` |
 | `server/tour.ts` | Visit actions (state, move, open a sheet) |
 | `server/mcp.ts` | MCP tools, thin wrappers over `catalog.ts` and `tour.ts` |
 | `server/guide.ts` | AI guide: chat route, model and tool loop, limits ([guide.md](guide.md)) |
@@ -50,6 +52,8 @@ Errors are JSON: `{ "error": "<code>", "message": "<French message>" }`.
 | `GET /api/visits/:code/events` | Real-time channel (Server-Sent Events) |
 | `GET /api/guide` | `{ enabled }`: whether the AI guide is configured |
 | `POST /api/visits/:code/guide` | Asks the AI guide; the answer is streamed ([guide.md](guide.md)) |
+| `POST /api/stats/hits` | A position was reached: `{ node, entry: boolean }` (`entry` for the first one of a page load) → `204` |
+| `GET /api/stats` | Audience counters: totals, by day, by position, last views → shown on `/stats` |
 
 ### Visit lifecycle in the browser
 
@@ -104,5 +108,16 @@ Environment variables only; all are optional.
 | `RATE_LIMIT_GUIDE_VISIT` | `6` | Messages to the guide per minute and per visit |
 
 `npm run dev:server` and `npm start` read a `.env` file if there is one (never committed; see `.env.example`).
+| `STATS_FILE` | | JSON file of the audience counters. In memory when not set (development). `/app/data/stats.json` in `compose.yaml`, in the `stats` volume |
 
 Visits live in memory: a restart ends them all, and the site then creates a new one.
+
+## Audience measurement
+
+Home-made, so that the site needs no consent banner (CNIL exemption for audience measurement):
+
+- The browser (`src/stats/count.ts`) sends `{ node, entry }` each time a position is reached. No cookie, no browser storage, no identifier.
+- The server (`server/stats.ts`) only adds 1 to anonymous counters: visits (page loads) and page views (positions reached) per day and per position, in Paris time. It keeps no IP, no user agent, nothing about the visitor. The per-IP rate limit of `/api` applies, in memory, like on every route.
+- The last 20 views (minute, position) are listed on `/stats`, so that anyone can check that a visit was counted.
+- Days older than 25 months are dropped.
+- `/stats` is public and refreshes every 10 s.

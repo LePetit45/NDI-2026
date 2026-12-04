@@ -34,7 +34,7 @@ Run `npm run build` and `npm test` before opening a PR.
 | Viewer | `src/viewer/` | 360° tour (Photo Sphere Viewer), transitions |
 | UI | `src/ui/` | Panels, plan, navigation, visit code, guide chat |
 | Live visit | `src/live/` | Browser side of the live visit: visit code, SSE channel, view reports, AI orders carried out on screen |
-| Server | `server/` | Serves the site, API, realtime events (SSE), MCP endpoint, AI guide. See [`docs/server.md`](docs/server.md), [`docs/mcp.md`](docs/mcp.md) and [`docs/guide.md`](docs/guide.md) |
+| Server | `server/` | Serves the site, API, realtime events (SSE), MCP endpoint, AI guide, anonymous audience counters (`/stats`). See [`docs/server.md`](docs/server.md), [`docs/mcp.md`](docs/mcp.md) and [`docs/guide.md`](docs/guide.md) |
 
 Rules: content is read only through the data layer. The MCP tools and the AI guide share the same server functions. Rooms, positions and exhibits are never hardcoded.
 

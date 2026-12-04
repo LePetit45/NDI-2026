@@ -1,4 +1,5 @@
-// HTTP API used by the site: museum content, visit creation, view reports and the real-time channel (SSE).
+// HTTP API used by the site: museum content, visit creation, view reports, the real-time channel (SSE)
+// and the anonymous audience counters.
 
 import { Router, type Request, type Response } from 'express';
 import { rateLimit } from 'express-rate-limit';
@@ -6,10 +7,11 @@ import { z } from 'zod';
 import { Id } from '../src/data/schema.ts';
 import { ServiceError } from './errors.ts';
 import { museumPayload } from './museum.ts';
+import type { StatsStore } from './stats.ts';
 import { getVisitState, type Context } from './tour.ts';
 import type { Stream } from './visits.ts';
 
-export type ApiOptions = { maxStreamsPerIp: number; newVisitsPerMinute: number };
+export type ApiOptions = { maxStreamsPerIp: number; newVisitsPerMinute: number; stats: StatsStore };
 
 /** SSE comment sent regularly so that proxies keep the connection open. */
 const KEEPALIVE_MS = 25_000;
@@ -19,6 +21,9 @@ const ViewReport = z.strictObject({
   item: Id.nullable().default(null),
   yaw: z.number().min(-180).max(180).nullable().default(null),
 });
+
+/** A position reached in the tour; `entry` for the first one of a page load. Nothing else is sent. */
+const Hit = z.strictObject({ node: Id, entry: z.boolean().default(false) });
 
 export const clientIp = (req: Request): string => req.ip ?? req.socket.remoteAddress ?? 'unknown';
 
@@ -34,6 +39,22 @@ export function apiRouter(ctx: Context, options: ApiOptions): Router {
 
   router.get('/museum', (_req, res) => {
     res.set('Cache-Control', 'no-cache').json(payload);
+  });
+
+  // Audience measurement (no cookie, no identifier, no IP kept): see server/stats.ts.
+  router.post('/stats/hits', (req, res) => {
+    const hit = Hit.parse(req.body ?? {});
+    if (!museum.getNode(hit.node)) throw new ServiceError('invalid_input', `Position inconnue : "${hit.node}".`);
+    options.stats.record(hit.node, hit.entry);
+    res.status(204).end();
+  });
+
+  router.get('/stats', (_req, res) => {
+    const summary = options.stats.summary();
+    const names = Object.fromEntries(
+      museum.nodes.map((n) => [n.id, { room: museum.getRoom(n.room)!.name, name: n.name }]),
+    );
+    res.set('Cache-Control', 'no-store').json({ ...summary, positions: names });
   });
 
   router.post(

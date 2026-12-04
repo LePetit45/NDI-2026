@@ -32,10 +32,14 @@ services:
       GUIDE_MAX_TOKENS: ${GUIDE_MAX_TOKENS:-1000}
       RATE_LIMIT_GUIDE: ${RATE_LIMIT_GUIDE:-10}
       RATE_LIMIT_GUIDE_VISIT: ${RATE_LIMIT_GUIDE_VISIT:-6}
-    # The server writes nothing to disk: visits live in memory.
+      # Anonymous audience counters, kept across redeployments in the volume below.
+      STATS_FILE: /app/data/stats.json
+    # Visits live in memory; the only file the server writes is the counters file, in its volume.
     read_only: true
     tmpfs:
       - /tmp
+    volumes:
+      - stats:/app/data
     cap_drop:
       - ALL
     security_opt:
@@ -45,3 +49,6 @@ services:
       options:
         max-size: "10m"
         max-file: "3"
+
+volumes:
+  stats:

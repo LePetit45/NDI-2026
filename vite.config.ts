@@ -10,4 +10,15 @@ export default defineConfig({
       '/mcp': server,
     },
   },
+  build: {
+    rollupOptions: {
+      // The museum, the public statistics page (/stats) and the legal pages.
+      input: {
+        main: 'index.html',
+        stats: 'stats.html',
+        mentions: 'mentions-legales.html',
+        confidentialite: 'confidentialite.html',
+      },
+    },
+  },
 });

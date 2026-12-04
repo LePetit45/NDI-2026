@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Politique de confidentialité · Musée des Réussites de l'Humanité</title>
+    <link rel="stylesheet" href="/src/legal/legal.css" />
+  </head>
+  <body>
+    <main class="legal">
+      <p class="legal__back"><a href="/">← Retour au musée</a></p>
+      <h1>Politique de confidentialité</h1>
+      <p class="legal__updated">Site <strong>musee.rfcorp.fr</strong> · dernière mise à jour : décembre 2026</p>
+
+      <p class="legal__lede">
+        Le musée se visite sans compte, sans cookie et sans traceur : il n'y a donc aucun bandeau à accepter. Cette page
+        décrit tout ce que le site traite, pourquoi, et combien de temps.
+      </p>
+
+      <h2>Responsable du traitement</h2>
+      <dl>
+        <dt>Responsable</dt>
+        <dd>L'équipe « La Team en mobilité », représentée par Evan Luquet, directeur de la publication</dd>
+        <dt>Contact</dt>
+        <dd><a href="mailto:contact@rfcorp.fr">contact@rfcorp.fr</a>, pour toute question ou pour exercer vos droits</dd>
+        <dt>Hébergement</dt>
+        <dd>Serveur personnel situé en France (voir les <a href="/mentions-legales">mentions légales</a>)</dd>
+      </dl>
+
+      <h2>Ce que le site traite</h2>
+
+      <h3>1. Mesure d'audience</h3>
+      <p>
+        Le site compte ses visites avec un outil développé par l'équipe et hébergé sur le même serveur, sans aucun service
+        tiers. À chaque position atteinte dans le musée, le navigateur indique seulement l'identifiant de cette position
+        (par exemple « energie-entree »). Le serveur ajoute alors 1 à des compteurs anonymes : visites (chargements du site)
+        et pages vues, par jour et par position. Il garde aussi la liste des 20 dernières pages vues (heure à la minute et
+        position), pour que chacun puisse vérifier qu'une visite a bien été comptée.
+      </p>
+      <p>
+        Aucune adresse IP, aucun identifiant, aucune information sur votre navigateur ou votre appareil n'est enregistré, et
+        rien n'est lu ni écrit dans votre navigateur : ces compteurs ne sont pas des données personnelles et ne demandent pas
+        votre consentement. Ils sont conservés <strong>25 mois</strong> au plus et sont publics :
+        <a href="/stats">statistiques de fréquentation</a>.
+      </p>
+
+      <h3>2. Sécurité du service</h3>
+      <p>
+        Pour protéger le site contre les abus, le serveur utilise votre adresse IP <strong>en mémoire uniquement</strong>
+        (elle n'est jamais écrite sur disque) : il limite le nombre de requêtes par minute et le nombre de visites en direct
+        ouvertes depuis une même adresse. Le compteur de requêtes est oublié au bout d'une minute ; l'adresse liée à une
+        visite en direct l'est quand la visite expire (voir 3). Base légale : intérêt légitime à assurer la sécurité et la
+        disponibilité du service (article 6.1.f du RGPD).
+      </p>
+      <p>
+        Ni le serveur du musée ni le proxy placé devant lui ne tiennent de journal des visites : aucune adresse IP n'est
+        enregistrée dans un fichier, ni donc dans les sauvegardes du serveur.
+      </p>
+
+      <h3>3. Visite en direct</h3>
+      <p>
+        À l'ouverture du musée, le serveur crée une visite identifiée par un code tiré au hasard (par exemple
+        MUSE-7KQ2-X9PD), affiché en haut à gauche. Il retient ce que vous regardez (position, fiche ouverte, direction) pour
+        qu'un assistant IA auquel <em>vous</em> donnez ce code puisse vous guider sur votre écran. Ces informations restent en
+        mémoire et sont effacées après <strong>2 heures</strong> sans activité, ou au redémarrage du serveur. Sans le code,
+        personne ne peut piloter votre visite. Base légale : intérêt légitime à fournir la fonction de visite guidée que vous
+        utilisez (article 6.1.f du RGPD).
+      </p>
+
+      <h3>4. Guide IA</h3>
+      <p>
+        Si vous posez une question au guide IA du musée, votre message et des informations sur votre visite (position,
+        fiche ouverte, salles parcourues) sont envoyés au service <strong>OpenRouter</strong> (OpenRouter, Inc., États-Unis),
+        qui les transmet au fournisseur du modèle d'IA pour générer la réponse. C'est le serveur du musée qui fait cet envoi :
+        votre adresse IP n'est pas transmise. Le serveur du musée ne conserve pas les conversations.
+      </p>
+      <p>
+        Le guide est configuré pour n'utiliser que des fournisseurs qui ne conservent pas les données et ne s'en servent pas
+        pour entraîner leurs modèles (option « Zero Data Retention » d'OpenRouter) ; OpenRouter supprime lui-même les
+        messages après avoir produit la réponse. N'écrivez pas d'informations personnelles dans vos questions. Base légale :
+        intérêt légitime à répondre à la question que vous posez (article 6.1.f du RGPD). Transfert hors de l'Union
+        européenne : encadré par les clauses contractuelles types de la Commission européenne, prévues par l'accord de
+        traitement des données d'OpenRouter.
+      </p>
+
+      <h3>5. Stockage dans votre navigateur</h3>
+      <p>
+        Le site n'utilise aucun cookie. Il enregistre deux informations dans le stockage local de votre navigateur
+        (<code>localStorage</code>), uniquement pour les fonctions que vous utilisez :
+      </p>
+      <table class="legal__table">
+        <thead>
+          <tr><th scope="col">Nom</th><th scope="col">Contenu</th><th scope="col">Utilité</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>ndi-2026:visited-nodes</code></td>
+            <td>Liste des positions déjà visitées</td>
+            <td>Afficher en blanc, sur le plan, les positions déjà vues. Ne quitte jamais votre navigateur.</td>
+          </tr>
+          <tr>
+            <td><code>musee.visit</code></td>
+            <td>Votre code de visite en direct</td>
+            <td>Retrouver la même visite si vous rechargez la page. Envoyé au serveur du musée seulement pour cela.</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        Ces informations sont strictement nécessaires aux fonctions que vous utilisez et ne demandent donc pas de
+        consentement (article 82 de la loi Informatique et Libertés). Elles restent jusqu'à ce que vous effaciez les
+        données du site dans votre navigateur.
+      </p>
+
+      <h3>6. Boutons de partage</h3>
+      <p>
+        Le bouton « Partager » propose de simples liens vers LinkedIn, X et Facebook : aucun script ni bouton de ces
+        réseaux n'est chargé par le site. Rien ne leur est transmis tant que vous ne cliquez pas ; si vous cliquez, seul le
+        lien de la position du musée leur est envoyé, et ils appliquent ensuite leur propre politique de confidentialité.
+      </p>
+
+      <h3>7. Messages envoyés à l'équipe</h3>
+      <p>
+        Si vous écrivez à <a href="mailto:contact@rfcorp.fr">contact@rfcorp.fr</a>, nous recevons votre adresse e-mail et
+        votre message, pour vous répondre. La messagerie est hébergée par <strong>Proton</strong> (Proton AG, Suisse, pays
+        reconnu par la Commission européenne comme offrant une protection adéquate des données). Les messages sont conservés
+        le temps de traiter votre demande, puis supprimés au plus tard un an après notre dernière réponse. Base légale :
+        obligation légale pour les demandes d'exercice de vos droits (article 6.1.c du RGPD), intérêt légitime à vous
+        répondre sinon (article 6.1.f).
+      </p>
+
+      <h2>Destinataires</h2>
+      <p>
+        Les données ne sont ni vendues, ni cédées, ni utilisées à des fins publicitaires. Seuls les membres de l'équipe qui
+        administrent le serveur y ont accès. Sous-traitants : OpenRouter, pour le guide IA (voir 4), et Proton, pour la
+        messagerie (voir 7). Le nom de domaine rfcorp.fr est géré par OVH (France), qui ne reçoit ni les messages ni les
+        données du site.
+      </p>
+
+      <h2>Vos droits</h2>
+      <p>
+        Vous disposez d'un droit d'accès, de rectification, d'effacement, de limitation et d'opposition sur vos données
+        (articles 15 à 21 du RGPD). Écrivez à <a href="mailto:contact@rfcorp.fr">contact@rfcorp.fr</a>. Comme le site ne
+        conserve aucune donnée permettant de vous identifier, il est possible que nous ne puissions retrouver aucune
+        donnée vous concernant (article 11 du RGPD). Vous pouvez aussi adresser une réclamation à la CNIL :
+        <a href="https://www.cnil.fr/fr/plaintes">cnil.fr/fr/plaintes</a>.
+      </p>
+
+      <p class="legal__footer">
+        <a href="/mentions-legales">Mentions légales</a> · <a href="/stats">Statistiques de fréquentation</a>
+      </p>
+    </main>
+  </body>
+</html>

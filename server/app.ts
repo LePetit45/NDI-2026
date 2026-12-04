@@ -10,6 +10,7 @@ import type { Config } from './config.ts';
 import { ServiceError } from './errors.ts';
 import { guideRouter, type GuideOptions } from './guide.ts';
 import { mcpRouter } from './mcp.ts';
+import { StatsStore } from './stats.ts';
 import type { Context } from './tour.ts';
 
 export type AppOptions = Pick<Config, 'trustProxy' | 'maxStreamsPerIp' | 'bodyLimit'> & {
@@ -18,6 +19,8 @@ export type AppOptions = Pick<Config, 'trustProxy' | 'maxStreamsPerIp' | 'bodyLi
   siteDir?: URL;
   /** AI guide. Disabled when absent. */
   guide?: GuideOptions;
+  /** Audience counters. In memory when not given (tests). */
+  stats?: StatsStore;
 };
 
 const NO_GUIDE: GuideOptions = { model: null, tools: null, maxTokens: 0, rateLimits: { perIp: 1, perVisit: 1 } };
@@ -38,7 +41,11 @@ export function createApp(ctx: Context, options: AppOptions): express.Express {
     limit(options.rateLimits.api),
     json,
     guideRouter(ctx, options.guide ?? NO_GUIDE),
-    apiRouter(ctx, { maxStreamsPerIp: options.maxStreamsPerIp, newVisitsPerMinute: options.rateLimits.newVisits }),
+    apiRouter(ctx, {
+      maxStreamsPerIp: options.maxStreamsPerIp,
+      newVisitsPerMinute: options.rateLimits.newVisits,
+      stats: options.stats ?? new StatsStore(),
+    }),
   );
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'not_found', message: 'Route inconnue.' });
@@ -49,6 +56,8 @@ export function createApp(ctx: Context, options: AppOptions): express.Express {
     app.use(
       limit(options.rateLimits.site),
       express.static(dir, {
+        // /stats serves stats.html (the public statistics page).
+        extensions: ['html'],
         setHeaders: (res, path) => {
           // Vite's hashed bundles never change; everything else is revalidated.
           res.set('Cache-Control', path.includes('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache');
