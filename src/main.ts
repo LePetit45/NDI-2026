@@ -1,9 +1,10 @@
 import './style.css';
 import { museum } from './data/index.ts';
+import { createSheet } from './ui/sheet.ts';
 import { createTour } from './viewer/tour.ts';
 
 // Entry point: the 360° tour fed by the museum data.
-// Panels (sheet, plan, room menu, welcome screen) come next; see the `poc` branch for a full example.
+// Panels (plan, room menu, welcome screen) come next; see the `poc` branch for a full example.
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
 app.innerHTML = `<div class="stage"><div id="viewer" class="viewer"></div></div>`;
@@ -14,12 +15,19 @@ const nodeFromHash = () => {
   return museum.getNode(id) ? id : undefined;
 };
 
+const sheet = createSheet(app);
+
 const tour = createTour(app.querySelector<HTMLElement>('#viewer')!, {
   museum,
   startNode: nodeFromHash() ?? museum.meta.startNode,
   onNodeChanged(node) {
+    sheet.close();
     history.replaceState(null, '', `#${node.id}`);
   },
+  onItemSelected(item, node) {
+    sheet.open(item, museum.getRoom(node.room)!);
+  },
+  showcaseInset: () => sheet.inset(),
 });
 
 window.addEventListener('hashchange', () => {
