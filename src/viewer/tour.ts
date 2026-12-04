@@ -47,7 +47,7 @@ const TURN_MS = 600;
 const WALK_MS = 1100;
 /** Length of the walk, as a fraction of the panorama sphere radius. */
 const WALK_DISTANCE = 0.45;
-/** Jump to a distant position (plan, room menu, deep link, live control): shorter move (ms). */
+/** Jump to a distant position (plan, deep link, live control): shorter move (ms). */
 const JUMP_MS = 900;
 const JUMP_DISTANCE = 0.25;
 /** With reduced motion: plain cross-fade (ms). */
@@ -224,7 +224,7 @@ export function createTour(container: HTMLElement, options: TourOptions) {
   }
 
   /**
-   * Goes to a node (plan, room menu, deep link, live control), looking towards `lookAt`
+   * Goes to a node (plan, deep link, live control), looking towards `lookAt`
    * or, by default, the first showcase (or door) of the node. A linked node is reached through its door.
    * Waits for a running move; if several are requested meanwhile, only the last one is made.
    */
