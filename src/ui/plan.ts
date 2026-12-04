@@ -146,7 +146,13 @@ export function createPlan(parent: HTMLElement, { museum, onSelect }: PlanOption
       }
   }
 
-  return { open, close, setCurrent, isOpen: () => dialog.open };
+  /** Screen area of the minimap, while it is on screen (desktop). */
+  function minimapArea(): DOMRect | undefined {
+    const box = minimap.querySelector('.plan__map')!.getBoundingClientRect();
+    return box.width > 0 ? box : undefined;
+  }
+
+  return { open, close, setCurrent, minimapArea, isOpen: () => dialog.open };
 }
 
 /** SVG content of the plan: room areas, passages, room names, then the clickable positions on top. */
