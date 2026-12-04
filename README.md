@@ -58,3 +58,5 @@ Brancher une IA sur le musée : voir [`docs/mcp.md`](docs/mcp.md).
 ## Déploiement
 
 Un seul processus Node sert le site, l'API et le MCP : `npm ci && npm run build && npm start`. Configuration par variables d'environnement, voir [`docs/server.md`](docs/server.md#configuration).
+
+En production, le conteneur Docker est déployé par Portainer depuis `main` : `docker compose up --build` pour le lancer en local. Voir [`docs/deployment.md`](docs/deployment.md).

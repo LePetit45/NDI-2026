@@ -20,6 +20,7 @@ npm run data:schema # regenerate museum.schema.json and room.schema.json after e
 npm run build      # check:data + typecheck + production build to dist/
 npm run preview    # serve the production build (site only)
 npm start          # production server: built site + API + MCP
+docker compose up --build # production container, as deployed by Portainer (docs/deployment.md)
 ```
 
 Run `npm run build` and `npm test` before opening a PR.

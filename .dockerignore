@@ -1,0 +1,17 @@
+node_modules
+dist
+dist-ssr
+.git
+.github
+.claude
+docs
+*.md
+*.log
+*.local
+.env
+.env.*
+.DS_Store
+.vscode
+.idea
+Dockerfile
+compose.yaml
