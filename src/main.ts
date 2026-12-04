@@ -3,6 +3,7 @@ import { museum } from './data/index.ts';
 import { createRemote } from './live/remote.ts';
 import { createLiveVisit } from './live/visit.ts';
 import { createBanner } from './ui/banner.ts';
+import { createChat } from './ui/chat.ts';
 import { createMenu } from './ui/menu.ts';
 import { createPlan } from './ui/plan.ts';
 import { createRoute } from './ui/route.ts';
@@ -12,7 +13,7 @@ import { showWelcome } from './ui/welcome.ts';
 import { createTour } from './viewer/tour.ts';
 
 // Entry point: the 360° tour fed by the museum data, with the welcome screen, the room announcements,
-// the exhibit sheet, the plan, the room menu and the live visit (visit code, orders from an AI).
+// the exhibit sheet, the plan, the room menu, the live visit (visit code, orders from an AI) and the AI guide.
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
 app.innerHTML = `<div class="stage"><div id="viewer" class="viewer"></div></div>`;
@@ -25,13 +26,19 @@ const nodeFromHash = () => {
 
 // Live visit (spec § 5.4): the visit code, and the orders of an AI carried out on this screen.
 // The view is read only once the server answers, after the tour below is created.
-const visitCode = createVisitCode(app);
+const corner = document.createElement('div');
+corner.className = 'corner';
+app.append(corner);
+const visitCode = createVisitCode(corner);
 const live = createLiveVisit({
   view: () => ({ node: tour.currentNode().id, item: sheet.current(), yaw: Math.round(tour.view().yaw) }),
   onCommand: (command) => void remote.execute(command),
   onCode: visitCode.setCode,
   onStatus: visitCode.setStatus,
 });
+
+// AI guide (spec § 5.3): bound to this visit, its orders arrive through the live visit like any AI's.
+createChat(app, { corner, code: () => live.code() });
 
 const sheet = createSheet(app, { onChange: () => live.report() });
 const plan = createPlan(app, {

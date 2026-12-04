@@ -26,6 +26,12 @@ services:
       RATE_LIMIT_API: ${RATE_LIMIT_API:-300}
       RATE_LIMIT_MCP: ${RATE_LIMIT_MCP:-120}
       RATE_LIMIT_NEW_VISITS: ${RATE_LIMIT_NEW_VISITS:-10}
+      # AI guide: disabled without a key. The key is a secret: set it in Portainer or .env only.
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-anthropic/claude-haiku-5.5}
+      GUIDE_MAX_TOKENS: ${GUIDE_MAX_TOKENS:-700}
+      RATE_LIMIT_GUIDE: ${RATE_LIMIT_GUIDE:-10}
+      RATE_LIMIT_GUIDE_VISIT: ${RATE_LIMIT_GUIDE_VISIT:-6}
     # The server writes nothing to disk: visits live in memory.
     read_only: true
     tmpfs:

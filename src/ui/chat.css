@@ -1,0 +1,302 @@
+/* AI guide: button next to the visit code, chat panel on the left (desktop) or at the bottom (mobile). */
+
+.chat-toggle,
+.chat {
+  --ink: #2b2823;
+  --muted: #6b655c;
+  --paper: #fbfaf7;
+  --accent: #2b2823;
+}
+
+.chat-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 14px 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(251, 250, 247, 0.88);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+  color: var(--ink);
+  font: 500 13px/1 system-ui, sans-serif;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+.chat-toggle[hidden] {
+  display: none;
+}
+.chat-toggle:hover,
+.chat-toggle[aria-expanded='true'] {
+  background: rgba(251, 250, 247, 1);
+}
+.chat-toggle[aria-expanded='true'] {
+  box-shadow:
+    0 0 0 2px var(--ink),
+    0 4px 16px rgba(0, 0, 0, 0.16);
+}
+.chat-toggle svg,
+.chat__icon svg,
+.chat__send svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.chat-toggle:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.chat {
+  --gap: 16px;
+  position: absolute;
+  /* Under the exhibit sheet (50): a sheet opened by the guide shows above the chat. */
+  z-index: 48;
+  top: calc(64px + env(safe-area-inset-top));
+  left: calc(var(--gap) + env(safe-area-inset-left));
+  bottom: calc(80px + env(safe-area-inset-bottom));
+  width: min(380px, calc(100% - 2 * var(--gap)));
+  max-height: 640px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.28);
+  overflow: hidden;
+  font: 400 14px/1.5 system-ui, sans-serif;
+  opacity: 0;
+  transform: translateY(-8px) scale(0.98);
+  transform-origin: top left;
+  visibility: hidden;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease,
+    visibility 0s linear 0.2s;
+}
+.chat--open {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  transition:
+    opacity 0.25s ease,
+    transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0s;
+}
+
+.chat__header {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 16px 12px 12px 18px;
+  border-bottom: 1px solid rgba(43, 40, 35, 0.08);
+}
+.chat__header > div {
+  flex: 1;
+  min-width: 0;
+}
+.chat__title {
+  margin: 0;
+  font: 600 17px/1.3 Georgia, 'Times New Roman', serif;
+}
+.chat__subtitle {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.chat__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+.chat__icon:hover {
+  background: rgba(43, 40, 35, 0.08);
+  color: var(--ink);
+}
+
+.chat__scroll {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px 16px 8px;
+}
+
+.chat__intro p {
+  margin: 0 0 12px;
+}
+.chat__intro[hidden] {
+  display: none;
+}
+.chat__suggestions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chat__suggestion {
+  padding: 7px 12px;
+  border: 1px solid rgba(43, 40, 35, 0.18);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+.chat__suggestion:hover {
+  background: rgba(43, 40, 35, 0.06);
+}
+
+.chat__log {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chat__msg {
+  max-width: 88%;
+  padding: 9px 13px;
+  border-radius: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.chat__msg--user {
+  align-self: flex-end;
+  border-bottom-right-radius: 4px;
+  background: var(--accent);
+  color: var(--paper);
+}
+.chat__msg--guide {
+  align-self: flex-start;
+  border-bottom-left-radius: 4px;
+  background: rgba(43, 40, 35, 0.07);
+}
+/* Waiting for the first words: three dots. */
+.chat__msg--pending::after {
+  content: '•••';
+  letter-spacing: 3px;
+  color: var(--muted);
+  animation: chat-dots 1.2s ease-in-out infinite;
+}
+@keyframes chat-dots {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.chat__status {
+  min-height: 1.5em;
+  margin: 6px 2px 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-style: italic;
+}
+
+.chat__form {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 10px 12px 12px;
+  border-top: 1px solid rgba(43, 40, 35, 0.08);
+}
+.chat__input {
+  flex: 1;
+  min-width: 0;
+  max-height: 120px;
+  padding: 9px 14px;
+  border: 1px solid rgba(43, 40, 35, 0.18);
+  border-radius: 20px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  resize: none;
+}
+.chat__input:focus {
+  outline: none;
+  border-color: var(--ink);
+}
+.chat__send {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  cursor: pointer;
+}
+.chat--answering .chat__send svg {
+  fill: currentColor;
+  stroke: none;
+}
+
+.chat__icon:focus-visible,
+.chat__suggestion:focus-visible,
+.chat__send:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+@media (max-width: 720px) {
+  .chat {
+    --gap: 10px;
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: auto;
+    height: min(62dvh, 560px);
+    max-height: none;
+    border-radius: 16px 16px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    transform: translateY(24px);
+    transform-origin: bottom center;
+  }
+  .chat-toggle {
+    height: 38px;
+    padding: 0 12px;
+  }
+  .chat__input {
+    /* 16px: iOS does not zoom on focus. */
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat,
+  .chat--open,
+  .chat-toggle,
+  .chat__icon,
+  .chat__suggestion {
+    transition: none;
+  }
+  .chat__msg--pending::after {
+    animation: none;
+  }
+}

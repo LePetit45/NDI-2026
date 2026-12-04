@@ -7,6 +7,7 @@ Node.js + TypeScript (run directly by Node, no build step) with Express. One pro
 | `/` | The built site (`dist/`), when it exists |
 | `/api/…` | Museum content and live visits, for the site |
 | `/mcp` | [MCP server](mcp.md) for AI assistants |
+| `/api/visits/:code/guide` | [AI guide](guide.md) of the site |
 
 ```bash
 npm run dev:server   # API + MCP on http://localhost:3000, restarts on change
@@ -26,10 +27,14 @@ npm run build && npm start   # production: site + API + MCP on one port
 | `server/visits.ts` | Visits in memory: codes, expiry, real-time channels |
 | `server/tour.ts` | Visit actions (state, move, open a sheet) |
 | `server/mcp.ts` | MCP tools, thin wrappers over `catalog.ts` and `tour.ts` |
+| `server/guide.ts` | AI guide: chat route, model and tool loop, limits ([guide.md](guide.md)) |
+| `server/guide-tools.ts` | The guide's tools: an in-process client of the MCP server, visit code filled in by the server |
+| `server/guide-prompt.txt` | System prompt of the guide (personality, facts, safety) |
+| `server/openrouter.ts` | Streamed chat completions with tool calls (OpenRouter) |
 | `server/api.ts` | HTTP API for the site |
 | `server/app.ts` | Express app: routes, rate limits, size limits, errors |
 
-The MCP tools and the future AI guide call the same functions in `catalog.ts` and `tour.ts`.
+The AI guide is a client of the MCP server, so the guide and external assistants use exactly the same tools, which call `catalog.ts` and `tour.ts`.
 
 ## API for the site
 
@@ -43,6 +48,8 @@ Errors are JSON: `{ "error": "<code>", "message": "<French message>" }`.
 | `GET /api/visits/:code` | State of a visit (same as `get_visit_state`), `404` if unknown or expired |
 | `PUT /api/visits/:code/view` | Reports what the visitor sees: `{ node, item: string \| null, yaw: number \| null }` → `204` |
 | `GET /api/visits/:code/events` | Real-time channel (Server-Sent Events) |
+| `GET /api/guide` | `{ enabled }`: whether the AI guide is configured |
+| `POST /api/visits/:code/guide` | Asks the AI guide; the answer is streamed ([guide.md](guide.md)) |
 
 ### Visit lifecycle in the browser
 
@@ -90,5 +97,12 @@ Environment variables only; all are optional.
 | `RATE_LIMIT_API` | `300` | Same on `/api` |
 | `RATE_LIMIT_MCP` | `120` | Same on `/mcp` |
 | `RATE_LIMIT_NEW_VISITS` | `10` | Visits created per minute and per IP |
+| `OPENROUTER_API_KEY` | | **Secret.** Enables the AI guide; without it the guide is disabled and its button hidden |
+| `OPENROUTER_MODEL` | `anthropic/claude-haiku-5.5` | OpenRouter model of the guide (must support tool calling) |
+| `GUIDE_MAX_TOKENS` | `700` | Longest answer of the guide, per model call |
+| `RATE_LIMIT_GUIDE` | `10` | Messages to the guide per minute and per IP |
+| `RATE_LIMIT_GUIDE_VISIT` | `6` | Messages to the guide per minute and per visit |
+
+`npm run dev:server` and `npm start` read a `.env` file if there is one (never committed; see `.env.example`).
 
 Visits live in memory: a restart ends them all, and the site then creates a new one.

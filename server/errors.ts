@@ -6,7 +6,9 @@ export type ServiceErrorCode =
   | 'visit_not_found'
   | 'visitor_offline'
   | 'too_many_visits'
-  | 'too_many_streams';
+  | 'too_many_streams'
+  | 'guide_unavailable'
+  | 'guide_busy';
 
 const HTTP_STATUS: Record<ServiceErrorCode, number> = {
   invalid_input: 400,
@@ -15,6 +17,8 @@ const HTTP_STATUS: Record<ServiceErrorCode, number> = {
   visitor_offline: 409,
   too_many_visits: 429,
   too_many_streams: 429,
+  guide_unavailable: 503,
+  guide_busy: 409,
 };
 
 export class ServiceError extends Error {
