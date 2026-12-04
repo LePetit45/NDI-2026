@@ -13,7 +13,8 @@
       "panorama": "/panoramas/hall.webp",
       "plan": { "x": 50, "y": 50 },
       "links": [{ "to": "historique-entree" }, { "to": "ville-fond" }],
-      "markers": []
+      "markers": [],
+      "slotMachine": { "yaw": 56, "pitch": -2 }
     }
   ],
   "items": []

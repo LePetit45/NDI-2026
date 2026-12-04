@@ -9,6 +9,7 @@ import { createPlan } from './ui/plan.ts';
 import { createRoute } from './ui/route.ts';
 import { createSheet } from './ui/sheet.ts';
 import { createShare } from './ui/share.ts';
+import { createSlotMachine } from './ui/slot-machine.ts';
 import { createVisitCode } from './ui/visit-code.ts';
 import { showWelcome } from './ui/welcome.ts';
 import { createTour } from './viewer/tour.ts';
@@ -56,6 +57,11 @@ createShare(app, () => {
   };
 });
 const route = createRoute(museum);
+// Slot machine of the hall: sends the visitor to a room drawn at random.
+const slotMachine = createSlotMachine(app, {
+  museum,
+  onWin: (room) => void tour.goTo(room.entryNode),
+});
 
 /** A deep link goes straight to its position; otherwise the visit starts with the welcome screen (spec V1). */
 const deepLink = nodeFromHash();
@@ -82,6 +88,10 @@ const tour = createTour(app.querySelector<HTMLElement>('#viewer')!, {
   },
   onItemSelected(item, node) {
     sheet.open(item, museum.getRoom(node.room)!);
+  },
+  onSlotMachine() {
+    sheet.close();
+    slotMachine.open();
   },
   showcaseInset: () => sheet.inset(),
   // Showcases passing under the minimap would show through it.
