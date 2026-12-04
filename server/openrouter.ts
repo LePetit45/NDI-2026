@@ -36,6 +36,13 @@ export type OpenRouterOptions = {
 
 const ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
 
+/**
+ * Visitors' messages must not be used for training: only providers that do not collect data may serve the guide.
+ * OpenRouter fails the request if no such provider serves the model. Zero data retention (`zdr: true`) is not
+ * required: the chosen model (qwen/qwen3.8-flash) has no such provider with tool calling.
+ */
+export const PROVIDER_POLICY = { data_collection: 'deny' } as const;
+
 export class ModelError extends Error {
   override name = 'ModelError';
 }
@@ -70,6 +77,7 @@ export function openRouterModel({ apiKey, model, referer, fetch: fetchImpl = fet
         max_tokens: request.maxTokens,
         temperature: 0.6,
         stream: true,
+        provider: PROVIDER_POLICY,
       }),
     });
     if (!response.ok || !response.body) {

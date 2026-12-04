@@ -98,8 +98,8 @@ Environment variables only; all are optional.
 | `RATE_LIMIT_MCP` | `120` | Same on `/mcp` |
 | `RATE_LIMIT_NEW_VISITS` | `10` | Visits created per minute and per IP |
 | `OPENROUTER_API_KEY` | | **Secret.** Enables the AI guide; without it the guide is disabled and its button hidden |
-| `OPENROUTER_MODEL` | `anthropic/claude-haiku-5.5` | OpenRouter model of the guide (must support tool calling) |
-| `GUIDE_MAX_TOKENS` | `700` | Longest answer of the guide, per model call |
+| `OPENROUTER_MODEL` | `qwen/qwen3.8-flash` | OpenRouter model of the guide (must support tool calling and have a provider that does not train on the messages, see [guide.md](guide.md#privacy)) |
+| `GUIDE_MAX_TOKENS` | `1000` | Longest answer of the guide, per model call |
 | `RATE_LIMIT_GUIDE` | `10` | Messages to the guide per minute and per IP |
 | `RATE_LIMIT_GUIDE_VISIT` | `6` | Messages to the guide per minute and per visit |
 

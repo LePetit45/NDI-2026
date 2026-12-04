@@ -24,5 +24,5 @@ test('the guide is disabled without an OpenRouter key', () => {
   assert.equal(loadConfig({}).guide.apiKey, undefined);
   assert.equal(loadConfig({ OPENROUTER_API_KEY: '' }).guide.apiKey, undefined);
   const config = loadConfig({ OPENROUTER_API_KEY: 'test-key', OPENROUTER_MODEL: 'some/model' });
-  assert.deepEqual(config.guide, { apiKey: 'test-key', model: 'some/model', maxTokens: 700 });
+  assert.deepEqual(config.guide, { apiKey: 'test-key', model: 'some/model', maxTokens: 1000 });
 });

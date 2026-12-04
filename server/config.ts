@@ -25,9 +25,9 @@ const EnvSchema = z.object({
   RATE_LIMIT_NEW_VISITS: int(10),
   /** AI guide (spec § 5.3). Without a key the guide is disabled and its button hidden. */
   OPENROUTER_API_KEY: z.string().trim().min(1).optional(),
-  OPENROUTER_MODEL: z.string().trim().min(1).default('anthropic/claude-haiku-5.5'),
+  OPENROUTER_MODEL: z.string().trim().min(1).default('qwen/qwen3.8-flash'),
   /** Longest answer of the guide, in tokens (each model call). */
-  GUIDE_MAX_TOKENS: int(700),
+  GUIDE_MAX_TOKENS: int(1000),
   /** Messages to the guide per minute, per IP and per visit. */
   RATE_LIMIT_GUIDE: int(10),
   RATE_LIMIT_GUIDE_VISIT: int(6),

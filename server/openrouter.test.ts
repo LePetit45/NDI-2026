@@ -55,6 +55,8 @@ test('text pieces are yielded as they come; comments and [DONE] are handled', as
   assert.equal(body.model, 'some/model');
   assert.equal(body.stream, true);
   assert.equal(body.max_tokens, 100);
+  // Visitors' messages are never used for training.
+  assert.deepEqual(body.provider, { data_collection: 'deny' });
 });
 
 test('tool calls sent in pieces are put back together', async () => {

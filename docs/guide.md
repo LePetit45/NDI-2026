@@ -50,13 +50,19 @@ data: {}
 
 `error` (`{ "message" }`, French, for the visitor) replaces `done` when the answer stops. Closing the request stops the model.
 
+## Privacy
+
+Every request to OpenRouter sets `provider: { data_collection: "deny" }` (`server/openrouter.ts`): only providers that do not train on the visitors' messages may answer. A model without such a provider is refused by OpenRouter (`404 No endpoints found matching your data policy`) and the guide answers with an error.
+
+Zero data retention (`zdr: true`) is not required: `qwen/qwen3.8-flash` has no such provider with tool calling (its provider, Alibaba, may keep the messages for a while). The chat shows « N'écrivez pas d'informations personnelles. » under the input.
+
 ## Limits
 
 | Limit | Value |
 |---|---|
 | Messages per minute | `RATE_LIMIT_GUIDE` per IP (10), `RATE_LIMIT_GUIDE_VISIT` per visit (6) |
 | Answers at once | 1 per visit |
-| Answer length | `GUIDE_MAX_TOKENS` per model call (700) |
+| Answer length | `GUIDE_MAX_TOKENS` per model call (1000) |
 | Answer time | 90 s |
 | Tool result sent to the model | 12,000 characters |
 
@@ -64,7 +70,7 @@ Also set a **spending limit on the OpenRouter key** (spec § 5.5).
 
 ## Configuration
 
-`OPENROUTER_API_KEY` enables the guide (without it, `GET /api/guide` answers `{ "enabled": false }` and the button stays hidden). `OPENROUTER_MODEL` picks the model, `anthropic/claude-haiku-5.5` by default: fast, cheap and good at tool calling. The final choice is open question Q4 of the spec.
+`OPENROUTER_API_KEY` enables the guide (without it, `GET /api/guide` answers `{ "enabled": false }` and the button stays hidden). `OPENROUTER_MODEL` picks the model: `qwen/qwen3.8-flash` by default, chosen by the team (spec Q4).
 
 Locally, put the key in `.env` (never committed): `npm run dev:server` reads it.
 
