@@ -126,12 +126,14 @@ Tools prévus (au moins 3, dont au moins un qui agit) :
 | `get_visit_state` | lecture | code de visite | Où se trouve le visiteur et quelle fiche est ouverte. Permet à l'IA de commenter ce qu'il regarde. |
 | `move_visitor` | **action** | code de visite, destination (salle, position ou exposition) | Déplace le visiteur en direct, avec la transition habituelle, et le fait regarder vers la vitrine si la cible est une exposition. |
 | `open_exhibit` | **action** | code de visite, identifiant | Ouvre la fiche d'une exposition chez le visiteur (en l'y emmenant si besoin). |
+| `spin_slot_machine` | **action** | code de visite | Fait jouer la machine à sous du hall chez le visiteur : le serveur tire une salle thématique au hasard, les rouleaux s'arrêtent dessus et le visiteur y est emmené. |
 
 Scénarios de démonstration visés :
 
 - « Quelles expositions du sport datent d'après 2035 ? » → `search_exhibits`
 - « Emmène-moi voir la plus vieille exposition de la salle Énergie » → `search_exhibits` puis `move_visitor`
 - « Qu'est-ce que je regarde, là ? » → `get_visit_state` puis `get_exhibit`
+- « Je ne sais pas où aller, fais-moi tenter ma chance » → `spin_slot_machine`
 - Une IA externe fait la visite guidée sur l'écran du visiteur, salle après salle.
 
 ### 5.3 Guide IA du site

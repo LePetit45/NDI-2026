@@ -13,7 +13,8 @@ Node.js ≥ 22.12 (`.nvmrc`).
 npm install
 npm run dev        # site on http://localhost:5173 (proxies /api and /mcp to the server)
 npm run dev:server # API + MCP server on http://localhost:3000, restarts on change
-npm test           # server tests
+npm test           # tests (Vitest)
+npm run coverage   # tests + coverage report (coverage/lcov.info, read by SonarCloud in the challenge CI)
 npm run typecheck  # TypeScript check
 npm run check:data # validate the museum data (schema, links, exhibits, files)
 npm run data:schema # regenerate museum.schema.json and room.schema.json after editing src/data/schema.ts

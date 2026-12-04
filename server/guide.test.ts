@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import type { AddressInfo } from 'node:net';
-import { after, test } from 'node:test';
+import { afterAll as after, test } from 'vitest';
 import { createApp } from './app.ts';
 import { GUIDE_LIMITS, trimHistory } from './guide.ts';
 import { connectGuideTools } from './guide-tools.ts';
@@ -91,7 +91,7 @@ test('the guide says whether it is enabled', async () => {
 
 test('the model sees the MCP tools without the visit code', () => {
   const names = tools.specs.map((t) => t.function.name).sort();
-  assert.deepEqual(names, ['get_exhibit', 'get_visit_state', 'list_rooms', 'move_visitor', 'open_exhibit', 'search_exhibits']);
+  assert.deepEqual(names, ['get_exhibit', 'get_visit_state', 'list_rooms', 'move_visitor', 'open_exhibit', 'search_exhibits', 'spin_slot_machine']);
   for (const spec of tools.specs) {
     const params = spec.function.parameters as { properties: Record<string, unknown>; required: string[] };
     assert.equal('code' in params.properties, false, spec.function.name);

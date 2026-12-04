@@ -16,6 +16,7 @@ import type { Item, Link, Museum, MuseumNode } from '../data/museum.ts';
 import { isNarrowScreen, prefersReducedMotion, rad } from './motion.ts';
 import { pictureMarkers } from './pictures.ts';
 import { placeholderPanorama } from './placeholder.ts';
+import { boostPortraitSwipe } from './swipe.ts';
 import { createWalk } from './walk.ts';
 
 /** View direction in degrees, in the frame of the node's panorama (same as the museum data). */
@@ -127,6 +128,7 @@ export function createTour(container: HTMLElement, options: TourOptions) {
     ],
   });
 
+  boostPortraitSwipe(viewer);
   const tour = viewer.getPlugin<VirtualTourPlugin>(VirtualTourPlugin);
   const markers = viewer.getPlugin<MarkersPlugin>(MarkersPlugin);
 

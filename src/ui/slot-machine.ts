@@ -1,11 +1,14 @@
 // Slot machine of the hall: a game window opened by the point on the machine in the panorama.
 // Pull the lever (drag it down, or click it) or press "Lancer": the reels spin through the themed rooms and
 // always stop on three identical rooms, then a 3 s countdown takes the visitor to that room.
+// An AI (guide or MCP assistant) can also play it for the visitor: the server draws the room, `play()` pulls the lever.
 
 import { gsap } from 'gsap';
 import type { Museum, Room } from '../data/museum.ts';
 import { prefersReducedMotion } from '../viewer/motion.ts';
 import './slot-machine.css';
+
+export type SlotMachine = ReturnType<typeof createSlotMachine>;
 
 export type SlotMachineOptions = {
   museum: Museum;
@@ -103,10 +106,10 @@ export function createSlotMachine(parent: HTMLElement, { museum, onWin }: SlotMa
     dialog.classList.toggle('slot--busy', value);
   }
 
-  function spin() {
+  /** Spins the reels; they stop on symbol `won`, drawn here unless given. */
+  function spin(won = randomIndex(symbols.length)) {
     if (busy || symbols.length === 0) return;
     setBusy(true);
-    const won = randomIndex(symbols.length);
     setStatus('Ça tourne…');
     dialog.classList.remove('slot--won');
 
@@ -177,10 +180,10 @@ export function createSlotMachine(parent: HTMLElement, { museum, onWin }: SlotMa
   }
   const releaseLever = () => moveLever(0, 0.6, 'elastic.out(1, 0.45)');
 
-  function pull() {
+  function pull(won?: number) {
     if (busy) return;
     moveLever(1, 0.22, 'power2.in').then(() => {
-      spin();
+      spin(won);
       releaseLever();
     });
   }
@@ -217,7 +220,7 @@ export function createSlotMachine(parent: HTMLElement, { museum, onWin }: SlotMa
   // The lever's size depends on the screen (slot-machine.css).
   window.addEventListener('resize', () => dialog.open && drawLever());
 
-  spinButton.addEventListener('click', spin);
+  spinButton.addEventListener('click', () => spin());
   part('.slot__close').addEventListener('click', () => dialog.close());
   // Click on the backdrop closes the window.
   dialog.addEventListener('click', (event) => {
@@ -247,6 +250,18 @@ export function createSlotMachine(parent: HTMLElement, { museum, onWin }: SlotMa
       spinButton.focus();
     },
     close: () => dialog.close(),
+    /**
+     * Plays for the visitor (order of an AI): opens the machine and pulls the lever; the reels stop on `roomId`.
+     * Returns false if that room is not on the reels or a game is already running.
+     */
+    play(roomId: string): boolean {
+      const won = symbols.findIndex((symbol) => symbol.room.id === roomId);
+      if (won < 0 || busy) return false;
+      if (!dialog.open) dialog.showModal();
+      drawLever();
+      pull(won);
+      return true;
+    },
   };
 }
 

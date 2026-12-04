@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import type { AddressInfo } from 'node:net';
-import { after, before, test } from 'node:test';
+import { afterAll as after, beforeAll as before, test } from 'vitest';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { createApp } from './app.ts';
@@ -77,10 +77,10 @@ async function openBrowser(code: string) {
   return { events, next, close: () => controller.abort() };
 }
 
-test('the six tools are exposed with French descriptions', async () => {
+test('the seven tools are exposed with French descriptions', async () => {
   const { tools } = await client.listTools();
   assert.deepEqual(tools.map((t) => t.name).sort(), [
-    'get_exhibit', 'get_visit_state', 'list_rooms', 'move_visitor', 'open_exhibit', 'search_exhibits',
+    'get_exhibit', 'get_visit_state', 'list_rooms', 'move_visitor', 'open_exhibit', 'search_exhibits', 'spin_slot_machine',
   ]);
   for (const tool of tools) assert.match(tool.description ?? '', /[éèàù]/, `${tool.name} should be described in French`);
 });
@@ -146,6 +146,22 @@ test('an AI drives a live visit', async () => {
   assert.equal(seen.data.openExhibit, null);
   assert.equal(seen.data.facingExhibit.id, 'batterie');
   assert.deepEqual(seen.data.exhibitsHere.map((i: { id: string }) => i.id), ['fusion', 'batterie']);
+
+  browser.close();
+});
+
+test('an AI plays the slot machine for the visitor', async () => {
+  const code = await newVisit();
+  const browser = await openBrowser(code);
+
+  const played = await call('spin_slot_machine', { code });
+  assert.ok(['energie', 'espace'].includes(played.data.room.id), 'a themed room, never the hall');
+  assert.equal(played.data.machine.id, 'hall');
+  // The browser turns to the machine and plays it; the reels stop on the room drawn by the server.
+  assert.deepEqual((await browser.next(2)).data, { type: 'slot', node: 'hall', lookAt: { yaw: 56, pitch: -2 }, room: played.data.room.id });
+
+  const state = await call('get_visit_state', { code });
+  assert.equal(state.data.room.id, played.data.room.id);
 
   browser.close();
 });

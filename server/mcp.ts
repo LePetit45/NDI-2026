@@ -10,7 +10,7 @@ import { z } from 'zod';
 import { MUSEUM_YEARS } from '../src/data/schema.ts';
 import { getExhibit, listRooms, SEARCH_LIMIT, searchExhibits } from './catalog.ts';
 import { ServiceError } from './errors.ts';
-import { getVisitState, moveVisitor, openExhibit, type Context } from './tour.ts';
+import { getVisitState, moveVisitor, openExhibit, spinSlotMachine, type Context } from './tour.ts';
 
 const INSTRUCTIONS = `Musée des Réussites de l'Humanité (2006-2046) : un musée virtuel visité en 360°, comme un Street View.
 Il est organisé en salles thématiques (Historique, Ville, Énergie, IA, Espace, Sport) autour d'un hall ; chaque salle a plusieurs positions (points de vue 360°) où sont présentées des expositions (une image et un texte chacune).
@@ -18,7 +18,8 @@ Il est organisé en salles thématiques (Historique, Ville, Énergie, IA, Espace
 Règle importante sur les faits : les expositions datées de 2006 à 2026 présentent des réussites réelles (source "reel", faits vérifiés). Celles de 2027 à 2046 présentent des réussites imaginaires (source "fiction") : présente-les toujours comme des réussites du futur imaginées par le musée, jamais comme des faits réels.
 
 Lecture : list_rooms, search_exhibits, get_exhibit n'ont besoin de rien.
-Pilotage en direct : get_visit_state, move_visitor et open_exhibit agissent sur la visite d'une personne qui a le site ouvert. Ils exigent son code de visite (format MUSE-XXXX-XXXX), affiché dans le site ; demande-le-lui si tu ne l'as pas. Ces actions s'exécutent immédiatement sur son écran, avec les transitions du site.`;
+Pilotage en direct : get_visit_state, move_visitor, open_exhibit et spin_slot_machine agissent sur la visite d'une personne qui a le site ouvert. Ils exigent son code de visite (format MUSE-XXXX-XXXX), affiché dans le site ; demande-le-lui si tu ne l'as pas. Ces actions s'exécutent immédiatement sur son écran, avec les transitions du site.
+Machine à sous : le hall a une machine à sous qui envoie le visiteur dans une salle tirée au hasard. spin_slot_machine la fait jouer pour lui, quand il veut jouer, tenter sa chance ou se laisser surprendre ; la salle tirée est dans le résultat.`;
 
 const VisitCode = z
   .string()
@@ -114,6 +115,18 @@ export function createMcpServer(ctx: Context): McpServer {
       annotations: VISIT_ACTION,
     },
     ({ code, id }) => run(() => openExhibit(ctx, code, id)),
+  );
+
+  server.registerTool(
+    'spin_slot_machine',
+    {
+      title: 'Jouer à la machine à sous',
+      description:
+        "Fait jouer le visiteur à la machine à sous du hall, en direct sur son écran : il est amené devant la machine, le levier s'abaisse, les trois rouleaux tournent et s'arrêtent sur une même salle thématique, tirée au hasard par le serveur (tu ne peux pas la choisir : pour une salle précise, utilise move_visitor). Quelques secondes plus tard, il arrive à l'entrée de cette salle. Renvoie la salle tirée. Échoue si le visiteur n'a pas le site ouvert.",
+      inputSchema: { code: VisitCode },
+      annotations: { ...VISIT_ACTION, idempotentHint: false },
+    },
+    ({ code }) => run(() => spinSlotMachine(ctx, code)),
   );
 
   return server;

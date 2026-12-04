@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vitest';
 import { ServiceError } from './errors.ts';
 import { generateCode, normalizeCode, VisitStore, type Stream } from './visits.ts';
 

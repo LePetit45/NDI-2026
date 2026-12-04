@@ -1,6 +1,7 @@
 // Actions on a live visit. Shared by the MCP tools and the AI guide.
 // They only ever affect the visit whose code is given, never the museum content.
 
+import { randomInt } from 'node:crypto';
 import type { Museum, MuseumNode } from '../src/data/museum.ts';
 import { angleGap } from '../src/data/geometry.ts';
 import { positionRef, roomRef, summarize } from './catalog.ts';
@@ -67,6 +68,31 @@ export function openExhibit(ctx: Context, code: string, itemId: string) {
   visits.report(visit, { node: target.node.id, item: itemId, yaw: lookAt.yaw });
 
   return { done: true, movedToShowcase: moved, exhibit: summarize(museum, museum.getItem(itemId)!) };
+}
+
+/**
+ * Plays the hall's slot machine for the visitor: the server draws a themed room at random, the visitor's screen
+ * turns to the machine, the lever is pulled, the reels stop on that room and the visitor is taken to its entrance.
+ */
+export function spinSlotMachine(ctx: Context, code: string, draw: (n: number) => number = randomInt) {
+  const { museum, visits } = ctx;
+  const visit = visits.get(code);
+  const machine = museum.nodes.find((node) => node.slotMachine);
+  const rooms = museum.rooms.filter((room) => room.kind === 'theme');
+  if (!machine?.slotMachine || rooms.length === 0)
+    throw new ServiceError('not_found', "Il n'y a pas de machine à sous dans ce musée.");
+
+  const room = rooms[draw(rooms.length)]!;
+  send(ctx, code, { type: 'slot', node: machine.id, lookAt: machine.slotMachine, room: room.id });
+  // Where the visitor ends up once the reels have stopped and the countdown is over.
+  visits.report(visit, { node: room.entryNode, item: null, yaw: null });
+
+  return {
+    done: true,
+    machine: positionRef(machine),
+    room: roomRef(room),
+    note: "Les rouleaux tournent sur l'écran du visiteur : il arrive à l'entrée de cette salle dans quelques secondes.",
+  };
 }
 
 function send({ visits }: Context, code: string, command: Command): void {
