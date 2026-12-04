@@ -2,23 +2,23 @@
 
 The museum exposes an [MCP](https://modelcontextprotocol.io/) server, so any AI assistant can explore it and **drive a live visit** on a visitor's screen.
 
-- Endpoint: `https://<domain>/mcp` (local: `http://localhost:3000/mcp`)
+- Endpoint: `https://musee.rfcorp.fr/mcp` (local: `http://localhost:3000/mcp`)
 - Transport: Streamable HTTP, stateless, `POST` only
 - No authentication: reading the museum is open to everyone, like the site. Acting on a visit requires its **visit code**, shown at the top left of the site (`MUSE-XXXX-XXXX`), with a copy button and a help popover that also gives the MCP URL.
 - Rate limited per IP (`RATE_LIMIT_MCP`, 120 requests/minute by default).
 
 ## Connect an assistant
 
-Replace `https://<domain>` with the public URL of the museum, or use `http://localhost:3000` locally (`npm run dev:server`).
+The examples below use the public museum, `https://musee.rfcorp.fr`. To test against a local server, use `http://localhost:3000` instead (`npm run dev:server`).
 
 ### Claude (claude.ai, desktop)
 
-*Settings → Connectors → Add custom connector*, then paste `https://<domain>/mcp`. Claude needs a public HTTPS URL: a local server is not reachable from claude.ai.
+*Settings → Connectors → Add custom connector*, then paste `https://musee.rfcorp.fr/mcp`. Claude needs a public HTTPS URL: a local server is not reachable from claude.ai.
 
 ### Claude Code
 
 ```bash
-claude mcp add --transport http musee https://<domain>/mcp
+claude mcp add --transport http musee https://musee.rfcorp.fr/mcp
 ```
 
 ### Cursor
@@ -28,7 +28,7 @@ In `~/.cursor/mcp.json` (or `.cursor/mcp.json` in a project):
 ```json
 {
   "mcpServers": {
-    "musee": { "url": "https://<domain>/mcp" }
+    "musee": { "url": "https://musee.rfcorp.fr/mcp" }
   }
 }
 ```
