@@ -31,7 +31,8 @@ Run `npm run build` and `npm test` before opening a PR.
 | Content | `src/data/museum.json`, `src/data/rooms/<id>.json`, `public/panoramas/`, `public/images/` | Single source of truth. `museum.json`: metadata and room order. One file per room: the room, its positions and the items exhibited in it |
 | Data | `src/data/` | Types, loading and validation of the content |
 | Viewer | `src/viewer/` | 360° tour (Photo Sphere Viewer), transitions |
-| UI | `src/ui/` | Panels, plan, navigation, chat |
+| UI | `src/ui/` | Panels, plan, navigation, visit code, chat |
+| Live visit | `src/live/` | Browser side of the live visit: visit code, SSE channel, view reports, AI orders carried out on screen |
 | Server | `server/` | Serves the site, API, realtime events (SSE), MCP endpoint, AI guide *(planned)*. See [`docs/server.md`](docs/server.md) and [`docs/mcp.md`](docs/mcp.md) |
 
 Rules: content is read only through the data layer. The MCP tools and the AI guide share the same server functions. Rooms, positions and exhibits are never hardcoded.
@@ -40,7 +41,7 @@ Rules: content is read only through the data layer. The MCP tools and the AI gui
 
 - Everything in the repo is in **English**: code, comments, docs, commit messages. Only the user-facing UI and museum content are in French.
 - TypeScript, no framework. Keep modules small, one responsibility each.
-- Angles in the museum data are in degrees; `yaw` 0 = top of the plan.
+- Angles in the museum data are in degrees. On a real panorama `yaw` is measured on the image (0 = centre); on a placeholder, `yaw` 0 = top of the plan.
 - Adding a room = adding `src/data/rooms/<id>.json` and its id to `rooms` in `museum.json`. The file name is the room id.
 - `three` stays pinned to the version used by Photo Sphere Viewer.
 - Secrets live in environment variables only.

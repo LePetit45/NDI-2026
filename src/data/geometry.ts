@@ -1,4 +1,4 @@
-// Angle helpers, in degrees. Convention: yaw 0 = top of the plan, positive = clockwise.
+// Angle helpers, in degrees. On the plan: yaw 0 = top of the plan, positive = clockwise.
 
 export type PlanPoint = { x: number; y: number };
 

@@ -46,10 +46,12 @@ Errors are JSON: `{ "error": "<code>", "message": "<French message>" }`.
 
 ### Visit lifecycle in the browser
 
+Implemented in `src/live/visit.ts`; the orders are carried out by `src/live/remote.ts` and the code is shown by `src/ui/visit-code.ts`.
+
 1. On load, read the code saved in `localStorage`; check it with `GET /api/visits/:code`. If there is none or it answers `404`, create one with `POST /api/visits` and save it.
-2. Open `GET /api/visits/:code/events` with `EventSource`. If it fails with `404` (server restarted), go back to step 1.
-3. After each move, sheet opening or closing, and when the view settles after a drag, send `PUT /api/visits/:code/view` (debounced). `yaw` is the view direction in degrees (0 = top of the plan), so the AI can tell what the visitor is looking at.
-4. Execute every `command` event immediately, with the usual transitions, then report the new view.
+2. Open `GET /api/visits/:code/events` with `EventSource`. If the connection is refused (`404` after a server restart, `429`…), go back to step 1 after a delay (2 s, doubled up to 30 s). Network drops are retried by `EventSource` itself.
+3. On `ready`, then after each move, sheet opening or closing, and when the view settles after a drag, send `PUT /api/visits/:code/view` (debounced, identical views skipped; a `404` goes back to step 1). `yaw` is the view direction in degrees, in the same frame as the marker yaws of the node, so the AI can tell what the visitor is looking at.
+4. Execute every `command` event immediately, with the usual transitions, then report the new view. Orders naming an unknown position, or an exhibit not visible from the given position, are ignored; a newer order overtakes an older one still running.
 
 ### SSE events
 

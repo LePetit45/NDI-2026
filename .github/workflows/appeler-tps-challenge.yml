@@ -1,0 +1,17 @@
+name: "TPS Challenge — Appel de l'usine qualité"
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: read
+jobs:
+  tps-challenge:
+    uses: Haingue/nuitdelinfo2026/.github/workflows/quality.yml@v1
+    with:
+      team-name: "La Team en Mobilité"
+      identity-hash: "9d5f38bdcde47d1a197d8c4a8d2038f798bc4e73654b350bd2f822326409101d"
+      sonar-org: "lepetit45"
+    secrets:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

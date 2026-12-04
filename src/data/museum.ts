@@ -40,6 +40,8 @@ export type Museum = {
   itemsIn(roomId: string): Item[];
   /** Where an item is exhibited. */
   locate(itemId: string): ItemLocation | undefined;
+  /** Showcases seen from a node: its own markers, then those of other nodes of its room that are visible from it. */
+  seenFrom(nodeId: string): Marker[];
 };
 
 export class MuseumDataError extends Error {
@@ -140,6 +142,10 @@ function buildMuseum(data: MuseumData, options: CheckOptions): Museum {
     nodesIn,
     itemsIn: (roomId) => nodesIn(roomId).flatMap((n) => n.markers.map((m) => itemsById.get(m.item)!)),
     locate: (itemId) => locations.get(itemId),
+    seenFrom: (nodeId) => {
+      const node = nodesById.get(nodeId);
+      return node ? [...node.markers, ...node.visible] : [];
+    },
   };
 }
 

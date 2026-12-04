@@ -10,21 +10,32 @@
     {
       "id": "espace-entree",
       "name": "Entrée de la salle Espace",
-      "panorama": null,
+      "panorama": "/panoramas/espace-entree.webp",
       "plan": { "x": 42, "y": 79 },
       "links": [{ "to": "ia-fond" }, { "to": "espace-fond" }],
       "markers": [
-        { "item": "telescope-kepler", "yaw": -165, "pitch": 4 },
-        { "item": "spacex-reutilisable", "yaw": 15, "pitch": 4 }
+        { "item": "telescope-kepler", "yaw": -165, "pitch": -3 },
+        { "item": "spacex-reutilisable", "yaw": 15, "pitch": -3 }
+      ],
+      "visible": [
+        { "item": "cryosommeil", "yaw": -76, "pitch": -1 },
+        { "item": "voyages-mars", "yaw": -39, "pitch": -1 }
       ]
     },
     {
       "id": "espace-fond",
       "name": "Observatoire",
-      "panorama": null,
+      "panorama": "/panoramas/espace-fond.webp",
       "plan": { "x": 29, "y": 71 },
       "links": [{ "to": "espace-entree" }, { "to": "sport-entree" }],
-      "markers": [{ "item": "cryosommeil", "yaw": -135, "pitch": 4 }, { "item": "voyages-mars", "yaw": 45, "pitch": 4 }]
+      "markers": [
+        { "item": "cryosommeil", "yaw": -135, "pitch": -3 },
+        { "item": "voyages-mars", "yaw": 45, "pitch": -3 }
+      ],
+      "visible": [
+        { "item": "telescope-kepler", "yaw": 138, "pitch": -1 },
+        { "item": "spacex-reutilisable", "yaw": 102, "pitch": -1 }
+      ]
     }
   ],
   "items": [

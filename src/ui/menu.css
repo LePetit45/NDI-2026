@@ -1,0 +1,131 @@
+/* Navigation bar: plan button and room menu, at the bottom left of the tour. */
+
+.menu {
+  --ink: #2b2823;
+  --paper: rgba(251, 250, 247, 0.92);
+  --gap: 16px;
+  position: absolute;
+  z-index: 40;
+  left: var(--gap);
+  bottom: calc(var(--gap) + env(safe-area-inset-bottom));
+  max-width: calc(100% - 2 * var(--gap));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 999px;
+  background: var(--paper);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+  color: var(--ink);
+  font: 500 14px/1 system-ui, sans-serif;
+}
+
+.menu__plan,
+.menu__room {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+.menu__plan {
+  flex: none;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+}
+.menu__plan svg {
+  fill: currentColor;
+}
+.menu__plan:hover {
+  background: #45403a;
+}
+
+.menu__rooms {
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.menu__rooms::-webkit-scrollbar {
+  display: none;
+}
+
+.menu__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+  transition: transform 0.2s ease;
+}
+.menu__room:hover {
+  background: color-mix(in srgb, var(--c) 12%, transparent);
+}
+.menu__room--current {
+  background: color-mix(in srgb, var(--c) 22%, transparent);
+  font-weight: 600;
+}
+.menu__room--current .menu__dot {
+  transform: scale(1.3);
+}
+
+.menu__plan:focus-visible,
+.menu__room:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+
+/* On desktop the plan is always on screen (minimap): no button. */
+@media (min-width: 721px) {
+  .menu__plan {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .menu {
+    --gap: 10px;
+    right: var(--gap);
+    font-size: 13px;
+  }
+  .menu__plan span {
+    /* Icon only: the button keeps its accessible name. */
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .menu__plan {
+    width: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+  .menu__room {
+    padding: 0 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu__plan,
+  .menu__room,
+  .menu__dot {
+    transition: none;
+  }
+}

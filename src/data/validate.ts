@@ -51,21 +51,39 @@ export function checkMuseum(m: MuseumData, options: CheckOptions = {}): Report {
       if (!target) return error(path, `unknown node "${link.to}"`);
       if (!target.links.some((l) => l.to === node.id)) error(path, `no link back from "${link.to}"`);
 
-      if (link.yaw !== undefined) {
+      // A real panorama has its own orientation: its angles are measured on the image, not on the plan.
+      if (link.yaw !== undefined && node.panorama === null) {
         const expected = bearing(node.plan, target.plan);
         if (angleGap(link.yaw, expected) > LINK_YAW_TOLERANCE)
           warn(path, `yaw ${link.yaw}° but "${link.to}" is at ${Math.round(expected)}° on the plan`);
       }
     });
 
+    const shown = new Set<string>();
     node.markers.forEach((marker, i) => {
       const path = `${at}.markers[${i}]`;
       if (!items.has(marker.item)) return error(path, `unknown item "${marker.item}"`);
+      if (shown.has(marker.item)) return error(path, `item "${marker.item}" shown twice in this node`);
+      shown.add(marker.item);
       placements.set(marker.item, [...(placements.get(marker.item) ?? []), node.id]);
     });
 
     if (node.panorama && options.fileExists && !options.fileExists(node.panorama))
       error(`${at}.panorama`, `file not found: public${node.panorama}`);
+  }
+
+  // Showcases seen from another node: exhibited in another node of the same room, once per node.
+  for (const node of m.nodes) {
+    const shown = new Set(node.markers.map((marker) => marker.item));
+    node.visible.forEach((sight, i) => {
+      const path = `nodes[${node.id}].visible[${i}]`;
+      if (!items.has(sight.item)) return error(path, `unknown item "${sight.item}"`);
+      if (shown.has(sight.item)) return error(path, `item "${sight.item}" shown twice in this node`);
+      shown.add(sight.item);
+      const home = nodes.get(placements.get(sight.item)?.[0] ?? '');
+      if (home && home.room !== node.room)
+        error(path, `item "${sight.item}" is exhibited in room "${home.room}", not in this room`);
+    });
   }
 
   for (const item of m.items) {
