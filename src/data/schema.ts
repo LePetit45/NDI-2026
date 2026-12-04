@@ -59,7 +59,11 @@ export const NodeSchema = z.strictObject({
     .strictObject({ x: z.number().min(0).max(100), y: z.number().min(0).max(100) })
     .describe('Position on the plan, from 0 to 100 on both axes (y grows downwards).'),
   links: z.array(LinkSchema).min(1),
-  markers: z.array(MarkerSchema).default([]),
+  markers: z.array(MarkerSchema).default([]).describe('Showcases of the items exhibited at this node: one per item, in a single node.'),
+  visible: z
+    .array(MarkerSchema)
+    .default([])
+    .describe('Showcases of other nodes of the same room that can be seen from this one, with their direction on this panorama. Clickable like markers.'),
 });
 
 export const ItemSchema = z.strictObject({

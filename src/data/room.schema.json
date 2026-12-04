@@ -121,6 +121,40 @@
           },
           "markers": {
             "default": [],
+            "description": "Showcases of the items exhibited at this node: one per item, in a single node.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "item": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                  "description": "Id of the exhibited item."
+                },
+                "yaw": {
+                  "type": "number",
+                  "minimum": -180,
+                  "maximum": 180,
+                  "description": "Horizontal angle in degrees, positive = clockwise. On a real panorama: 0 = centre of the image. On a placeholder: direction on the plan, 0 = top of the plan."
+                },
+                "pitch": {
+                  "type": "number",
+                  "minimum": -90,
+                  "maximum": 90,
+                  "description": "Vertical angle in degrees: 0 = horizon, positive = up."
+                }
+              },
+              "required": [
+                "item",
+                "yaw",
+                "pitch"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "visible": {
+            "default": [],
+            "description": "Showcases of other nodes of the same room that can be seen from this one, with their direction on this panorama. Clickable like markers.",
             "type": "array",
             "items": {
               "type": "object",

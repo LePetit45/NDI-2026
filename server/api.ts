@@ -54,8 +54,8 @@ export function apiRouter(ctx: Context, options: ApiOptions): Router {
     const view = ViewReport.parse(req.body ?? {});
     const node = museum.getNode(view.node);
     if (!node) throw new ServiceError('invalid_input', `Position inconnue : "${view.node}".`);
-    if (view.item && museum.locate(view.item)?.node.id !== node.id)
-      throw new ServiceError('invalid_input', `L'exposition "${view.item}" n'est pas présentée à la position "${node.id}".`);
+    if (view.item && !museum.seenFrom(node.id).some((m) => m.item === view.item))
+      throw new ServiceError('invalid_input', `L'exposition "${view.item}" n'est pas visible depuis la position "${node.id}".`);
     visits.report(visit, view);
     res.status(204).end();
   });

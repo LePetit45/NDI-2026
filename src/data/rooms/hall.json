@@ -12,7 +12,7 @@
       "name": "Centre du hall",
       "panorama": "/panoramas/hall.webp",
       "plan": { "x": 50, "y": 50 },
-      "links": [{ "to": "historique-entree", "yaw": 90 }, { "to": "ville-fond", "yaw": -88 }],
+      "links": [{ "to": "historique-entree" }, { "to": "ville-fond" }],
       "markers": []
     }
   ],

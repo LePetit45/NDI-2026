@@ -12,11 +12,15 @@
       "name": "Entrée de la salle IA",
       "panorama": "/panoramas/ia-entree.webp",
       "plan": { "x": 71, "y": 71 },
-      "links": [{ "to": "energie-fond", "yaw": 180 }, { "to": "ia-fond", "yaw": -65 }],
+      "links": [{ "to": "energie-fond" }, { "to": "ia-fond" }],
       "markers": [
-        { "item": "iphone-capteurs", "yaw": -108, "pitch": -7 },
-        { "item": "transformer", "yaw": 0, "pitch": -3 },
-        { "item": "ia-multimodale", "yaw": 107, "pitch": -3 }
+        { "item": "iphone-capteurs", "yaw": -45, "pitch": -3 },
+        { "item": "transformer", "yaw": 85, "pitch": -3 },
+        { "item": "ia-multimodale", "yaw": 135, "pitch": -3 }
+      ],
+      "visible": [
+        { "item": "assistants-ingenierie", "yaw": -102, "pitch": -1 },
+        { "item": "interface-cerveau-machine", "yaw": -140, "pitch": -1 }
       ]
     },
     {
@@ -24,11 +28,16 @@
       "name": "Atelier des esprits",
       "panorama": "/panoramas/ia-fond.webp",
       "plan": { "x": 58, "y": 79 },
-      "links": [{ "to": "ia-entree", "yaw": 154 }, { "to": "espace-entree", "yaw": -90 }],
+      "links": [{ "to": "ia-entree" }, { "to": "espace-entree" }],
       "markers": [
-        { "item": "assistants-ingenierie", "yaw": -15, "pitch": -5 },
-        { "item": "interface-cerveau-machine", "yaw": 58, "pitch": -1 },
-        { "item": "ia-symbiotiques", "yaw": 121, "pitch": -1 }
+        { "item": "assistants-ingenierie", "yaw": -15, "pitch": -3 },
+        { "item": "interface-cerveau-machine", "yaw": 110, "pitch": -3 },
+        { "item": "ia-symbiotiques", "yaw": 165, "pitch": -3 }
+      ],
+      "visible": [
+        { "item": "iphone-capteurs", "yaw": 39, "pitch": -1 },
+        { "item": "transformer", "yaw": 65, "pitch": -1 },
+        { "item": "ia-multimodale", "yaw": 76, "pitch": -1 }
       ]
     }
   ],

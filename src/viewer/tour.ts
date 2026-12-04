@@ -27,9 +27,17 @@ export type TourOptions = {
   lookAt?: Angle;
   /** The visitor arrived at a node (also called for the start node, without `previous`). */
   onNodeChanged?: (node: MuseumNode, previous: MuseumNode | undefined) => void;
-  /** The visitor clicked a showcase. */
+  /** The visitor clicked a showcase. Called before the view turns to it. */
   onItemSelected?: (item: Item, node: MuseumNode) => void;
+  /**
+   * Part of the viewer (px) covered by the interface while a showcase is looked at, such as the exhibit sheet.
+   * The showcase is then framed in the centre of the uncovered area.
+   */
+  showcaseInset?: () => Inset;
 };
+
+/** Margins of the viewer covered by the interface, in px. */
+export type Inset = { right: number; bottom: number };
 
 export type Tour = ReturnType<typeof createTour>;
 
@@ -124,16 +132,30 @@ export function createTour(container: HTMLElement, options: TourOptions) {
     const item = museum.getItem(marker.data.itemId as string);
     if (!item) return;
     markers.hideMarkerTooltip(marker.id);
-    lookAtShowcase(marker.config.position as { yaw: number; pitch: number });
     options.onItemSelected?.(item, currentNode());
+    lookAtShowcase(marker.config.position as { yaw: number; pitch: number });
   });
 
   function currentNode(): MuseumNode {
     return (tour.getCurrentNode()?.data as MuseumNode | undefined) ?? start!;
   }
 
+  /** Turns to a showcase (radians) and frames it in the part of the viewer left free by the interface. */
   function lookAtShowcase(position: { yaw: number; pitch: number }) {
-    return viewer.animate({ ...position, zoom: Math.max(viewer.getZoomLevel(), ITEM_ZOOM), speed: 700 });
+    const zoom = Math.max(viewer.getZoomLevel(), ITEM_ZOOM);
+    const { right, bottom } = options.showcaseInset?.() ?? { right: 0, bottom: 0 };
+    const { width, height } = viewer.getSize();
+    const vFov = rad(viewer.dataHelper.zoomLevelToFov(zoom));
+    const hFov = rad(viewer.dataHelper.vFovToHFov(viewer.dataHelper.zoomLevelToFov(zoom)));
+    // Angle between the centre of the viewer and a point `px` pixels away from it, along one axis.
+    const offset = (px: number, size: number, fov: number) => Math.atan((px / (size / 2)) * Math.tan(fov / 2));
+    return viewer.animate({
+      // Look right of / below the showcase so that it appears left of / above the covered area.
+      yaw: position.yaw + offset(Math.min(right, width) / 2, width, hFov),
+      pitch: position.pitch - offset(Math.min(bottom, height) / 2, height, vFov),
+      zoom,
+      speed: 700,
+    });
   }
 
   /**
@@ -258,7 +280,8 @@ async function toPsvNode(museum: Museum, node: MuseumNode): Promise<VirtualTourN
     name: node.name,
     panorama: node.panorama ?? (await placeholderPanorama(museum, node)),
     links: node.links.map((l) => ({ nodeId: l.to, position: { yaw: rad(l.yaw), pitch: rad(l.pitch) } })),
-    markers: node.markers.map((m) => {
+    // Showcases of the node, and those of the other nodes of the room that can be seen from it.
+    markers: museum.seenFrom(node.id).map((m) => {
       const item = museum.getItem(m.item)!;
       return {
         id: `${node.id}::${m.item}`,
