@@ -14,13 +14,13 @@
       "plan": { "x": 71, "y": 71 },
       "links": [{ "to": "energie-fond" }, { "to": "ia-fond" }],
       "markers": [
-        { "item": "iphone-capteurs", "yaw": -45, "pitch": -3 },
-        { "item": "transformer", "yaw": 85, "pitch": -3 },
-        { "item": "ia-multimodale", "yaw": 135, "pitch": -3 }
+        { "item": "iphone-capteurs", "yaw": -45, "pitch": -1 },
+        { "item": "transformer", "yaw": 85, "pitch": -1 },
+        { "item": "ia-multimodale", "yaw": 135, "pitch": -1 }
       ],
       "visible": [
-        { "item": "assistants-ingenierie", "yaw": -102, "pitch": -1 },
-        { "item": "interface-cerveau-machine", "yaw": -140, "pitch": -1 }
+        { "item": "assistants-ingenierie", "yaw": -105, "pitch": 0 },
+        { "item": "interface-cerveau-machine", "yaw": -137, "pitch": 0 }
       ]
     },
     {
@@ -30,14 +30,14 @@
       "plan": { "x": 58, "y": 79 },
       "links": [{ "to": "ia-entree" }, { "to": "espace-entree" }],
       "markers": [
-        { "item": "assistants-ingenierie", "yaw": -15, "pitch": -3 },
-        { "item": "interface-cerveau-machine", "yaw": 110, "pitch": -3 },
-        { "item": "ia-symbiotiques", "yaw": 165, "pitch": -3 }
+        { "item": "assistants-ingenierie", "yaw": -15, "pitch": -1 },
+        { "item": "interface-cerveau-machine", "yaw": 110, "pitch": -1 },
+        { "item": "ia-symbiotiques", "yaw": 165, "pitch": -1 }
       ],
       "visible": [
-        { "item": "iphone-capteurs", "yaw": 39, "pitch": -1 },
-        { "item": "transformer", "yaw": 65, "pitch": -1 },
-        { "item": "ia-multimodale", "yaw": 76, "pitch": -1 }
+        { "item": "iphone-capteurs", "yaw": 42, "pitch": 0 },
+        { "item": "transformer", "yaw": 64, "pitch": 0 },
+        { "item": "ia-multimodale", "yaw": 73, "pitch": 0 }
       ]
     }
   ],

@@ -14,12 +14,12 @@
       "plan": { "x": 58, "y": 21 },
       "links": [{ "to": "hall" }, { "to": "historique-fond" }],
       "markers": [
-        { "item": "twitter-reseaux-sociaux", "yaw": -20, "pitch": -3 },
-        { "item": "accord-de-paris", "yaw": 50, "pitch": -3 }
+        { "item": "twitter-reseaux-sociaux", "yaw": -20, "pitch": -1 },
+        { "item": "accord-de-paris", "yaw": 50, "pitch": -1 }
       ],
       "visible": [
-        { "item": "ia-generative-societe", "yaw": 141, "pitch": -1 },
-        { "item": "traites-identite-numerique", "yaw": 104, "pitch": -1 }
+        { "item": "ia-generative-societe", "yaw": 138, "pitch": 0 },
+        { "item": "traites-identite-numerique", "yaw": 107, "pitch": 0 }
       ]
     },
     {
@@ -29,12 +29,12 @@
       "plan": { "x": 71, "y": 29 },
       "links": [{ "to": "historique-entree" }, { "to": "energie-entree" }],
       "markers": [
-        { "item": "ia-generative-societe", "yaw": -135, "pitch": -3 },
-        { "item": "traites-identite-numerique", "yaw": 45, "pitch": -3 }
+        { "item": "ia-generative-societe", "yaw": -135, "pitch": -1 },
+        { "item": "traites-identite-numerique", "yaw": 45, "pitch": -1 }
       ],
       "visible": [
-        { "item": "twitter-reseaux-sociaux", "yaw": -49, "pitch": -1 },
-        { "item": "accord-de-paris", "yaw": -38, "pitch": -1 }
+        { "item": "twitter-reseaux-sociaux", "yaw": -50, "pitch": 0 },
+        { "item": "accord-de-paris", "yaw": -42, "pitch": 0 }
       ]
     }
   ],
