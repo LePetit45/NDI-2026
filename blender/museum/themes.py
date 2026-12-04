@@ -162,6 +162,68 @@ def _wall_matrix(f, u, v, z, spin=0.0):
             @ Matrix.Rotation(math.pi / 2, 4, 'X') @ Matrix.Rotation(spin, 4, 'Z'))
 
 
+def slot_machine(rb, f, u):
+    """Slot machine standing against a wall, at u along it."""
+    t = rb.t
+    body, chrome = rb.mb(t['slot_body']), rb.mb(t['chrome'])
+    screen, marquee = rb.mb(t['slot_screen']), rb.mb(t['slot_marquee'])
+    w = 0.38   # half width
+    # Cabinet: base, slanted button deck, reel box, top marquee
+    f.box(body, u - w, u + w, 0.0, 0.62, 0.0, 0.95)
+    deck = [(0.0, 0.95), (0.70, 0.95), (0.50, 1.08), (0.0, 1.08)]   # (v, z) slanted profile
+    body.prism(deck, lambda v, z, a: f(a, v, z), u - w, u + w)
+    f.box(body, u - w, u + w, 0.0, 0.5, 1.08, 1.62)
+    f.box(chrome, u - w - 0.02, u + w + 0.02, 0.0, 0.52, 1.62, 1.65)
+    f.box(body, u - w - 0.03, u + w + 0.03, 0.0, 0.42, 1.65, 2.05)
+    f.box(marquee, u - w + 0.03, u + w - 0.03, 0.42, 0.425, 1.70, 2.00)
+    # Three reels behind a chrome frame
+    f.box(chrome, u - w + 0.03, u + w - 0.03, 0.5, 0.52, 1.18, 1.52)
+    for k in (-1, 0, 1):
+        c = u + k * 0.2
+        f.box(screen, c - 0.085, c + 0.085, 0.52, 0.525, 1.22, 1.48)
+        _text(rb, '7', 0.22, t['slot_red'], _wall_matrix(f, c, 0.527, 1.35), 0.004)
+    _text(rb, 'JACKPOT', 0.14, t['slot_seven'], _wall_matrix(f, u, 0.428, 1.85), 0.006)
+    # Chasing bulbs around the marquee
+    bulbs = rb.mb(t['slot_bulb'])
+    for k in range(9):
+        uu = u - w + 0.02 + k * (2 * w - 0.04) / 8
+        bulbs.sphere(f(uu, 0.43, 2.03), 0.018, 1)
+        bulbs.sphere(f(uu, 0.43, 1.67), 0.018, 1)
+    # Buttons on the deck, coin tray, lever
+    colors = t['slot_buttons']
+    for k, mat in enumerate(colors):
+        c = u - 0.24 + k * 0.16
+        rb.mb(mat).box(c - 0.05, c + 0.05, 0.42, 0.55, 1.0, 1.04)
+    f.box(chrome, u - 0.25, u + 0.25, 0.62, 0.70, 0.30, 0.34)
+    f.box(chrome, u - 0.25, u + 0.25, 0.62, 0.64, 0.34, 0.45)
+    pivot = f(u + w + 0.03, 0.3, 1.25)
+    top = f(u + w + 0.09, 0.36, 1.75)
+    cylinder_mesh(chrome, 0.05, pivot, (f.dir.x, f.dir.y, 0), 0.08, 16)
+    cylinder_mesh(chrome, 0.015, (pivot + top) / 2, top - pivot, (top - pivot).length, 10)
+    rb.mb(t['slot_ball']).sphere(top, 0.045, 2)
+    # Stool
+    sp = f(u, 1.15, 0)
+    cylinder_mesh(chrome, 0.025, (sp.x, sp.y, 0.33), (0, 0, 1), 0.62, 12)
+    cylinder_mesh(chrome, 0.2, (sp.x, sp.y, 0.01), (0, 0, 1), 0.02, 32)
+    cylinder_mesh(body, 0.19, (sp.x, sp.y, 0.68), (0, 0, 1), 0.08, 32)
+    p = f(u, 0.35, 0)
+    rb.plinths.append((p.x, p.y, 1.6))
+    rb.obstacles.append((p.x, p.y, 1.0))
+    light = bpy.data.lights.new('machine_a_sous', 'POINT')
+    light.energy = 15
+    light.color = (1.0, 0.6, 0.3)
+    light.shadow_soft_size = 0.2
+    obj = bpy.data.objects.new(light.name, light)
+    obj.location = f(u, 0.75, 1.85)
+    rb.col.objects.link(obj)
+
+
+def hall_prepare(rb):
+    f = rb.r.walls['E']
+    rb.slot_u = f.length - 3.0          # between the olive tree and the first banner
+    rb.reserved['E'].append((rb.slot_u - 0.6, rb.slot_u + 0.6))
+
+
 def hall_decor(rb):
     r = rb.r
     S = rb.S
@@ -278,6 +340,9 @@ def hall_decor(rb):
     for x in (-h + 1.5, h - 1.5):
         olive_tree(rb, Vector((x, h - 1.5, 0)), rng)
         rb.obstacles.append((x, h - 1.5, 0.8))
+
+    # --- Slot machine against the east wall
+    slot_machine(rb, r.walls['E'], rb.slot_u)
 
     # --- Bronze ring chandelier under the oculus
     zc = S + 2.6
@@ -553,7 +618,18 @@ def make_themes(shared):
         souvenirs=[M.simple(f'Souvenir_{i}', c, 0.45) for i, c in enumerate(
             [(0.55, 0.30, 0.12), (0.35, 0.12, 0.08), (0.10, 0.20, 0.35), (0.40, 0.33, 0.55),
              (0.20, 0.32, 0.22), (0.75, 0.70, 0.62), (0.05, 0.05, 0.06), (0.65, 0.45, 0.15)])],
-        decor=hall_decor, **tree,
+        slot_body=M.simple('Laque_rouge', (0.32, 0.015, 0.02), 0.22, 0.3),
+        chrome=M.simple('Chrome', (0.9, 0.9, 0.9), 0.06, 1.0),
+        slot_screen=M.simple('Rouleaux', (1.0, 0.97, 0.9), 0.4, emission=(1.0, 0.95, 0.85), strength=0.8),
+        slot_red=M.simple('Sept_rouge', (0.8, 0.02, 0.02), 0.3, emission=(1.0, 0.03, 0.02), strength=3),
+        slot_marquee=M.simple('Fronton', (0.15, 0.01, 0.01), 0.3, emission=(0.6, 0.05, 0.02), strength=1.5),
+        slot_seven=M.simple('Or_sept', (1.0, 0.75, 0.2), 0.2, 1.0, emission=(1.0, 0.65, 0.15), strength=8),
+        slot_bulb=M.simple('Ampoules', (1.0, 0.9, 0.6), 0.3, emission=(1.0, 0.85, 0.5), strength=25),
+        slot_ball=M.simple('Boule_rouge', (0.6, 0.02, 0.02), 0.15),
+        slot_buttons=[M.simple(f'Bouton_{n}', c, 0.3, emission=c, strength=5) for n, c in
+                      (('rouge', (1.0, 0.1, 0.05)), ('jaune', (1.0, 0.8, 0.1)),
+                       ('vert', (0.2, 1.0, 0.3)), ('bleu', (0.2, 0.5, 1.0)))],
+        prepare=hall_prepare, decor=hall_decor, **tree,
     )
 
     themes['historique'] = dict(
