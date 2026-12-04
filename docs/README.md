@@ -3,6 +3,8 @@
 Documentation du projet.
 
 - [Spécification](spec.md) : besoin, fonctionnalités, IA/MCP, données, architecture
+- [Serveur](server.md), [MCP](mcp.md), [Guide IA](guide.md)
+- [Déploiement](deployment.md) : image Docker, stack Portainer (GitOps)
 
 Pages à rédiger :
 

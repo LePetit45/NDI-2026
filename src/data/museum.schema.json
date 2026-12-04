@@ -1,0 +1,51 @@
+{
+  "title": "museum.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "meta": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "subtitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "startNode": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "description": "Node where a new visit starts."
+        }
+      },
+      "required": [
+        "title",
+        "subtitle",
+        "startNode"
+      ],
+      "additionalProperties": false
+    },
+    "rooms": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+        "description": "Lowercase words separated by dashes. Node ids also appear in URLs (/#energie-entree)."
+      },
+      "description": "Room ids, in display order. Each one is described in src/data/rooms/<id>.json."
+    }
+  },
+  "required": [
+    "meta",
+    "rooms"
+  ],
+  "additionalProperties": false
+}

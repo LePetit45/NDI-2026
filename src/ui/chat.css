@@ -1,0 +1,335 @@
+/* AI guide: button at the bottom left (next to the plan button on mobile), chat panel floating above it. */
+
+.chat-toggle,
+.chat {
+  --ink: #2b2823;
+  --muted: #6b655c;
+  --paper: #fbfaf7;
+  --accent: #2b2823;
+}
+
+.chat-toggle {
+  --gap: 16px;
+  position: absolute;
+  z-index: 40;
+  left: calc(var(--gap) + env(safe-area-inset-left));
+  bottom: calc(var(--gap) + env(safe-area-inset-bottom));
+  /* Round icon button, like the plan button of mobile (plan.css). */
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.06),
+    0 4px 16px rgba(0, 0, 0, 0.28);
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    opacity 0.2s ease,
+    visibility 0s;
+}
+.chat-toggle:active {
+  transform: scale(0.94);
+}
+/* Hidden while the chat is open: the chat covers its place and has its own close button. */
+.chat-toggle[aria-expanded='true'] {
+  opacity: 0;
+  transform: scale(0.8);
+  visibility: hidden;
+  transition:
+    transform 0.2s ease,
+    opacity 0.2s ease,
+    visibility 0s linear 0.2s;
+}
+.chat-toggle[hidden] {
+  display: none;
+}
+.chat-toggle svg,
+.chat__icon svg,
+.chat__send svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.chat-toggle:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.chat {
+  --gap: 16px;
+  position: absolute;
+  /* Under the exhibit sheet (50): a sheet opened by the guide shows above the chat. */
+  z-index: 48;
+  /* Over its button (hidden meanwhile), below the visit code (64px). */
+  --above: var(--gap);
+  left: calc(var(--gap) + env(safe-area-inset-left));
+  bottom: calc(var(--above) + env(safe-area-inset-bottom));
+  width: min(380px, calc(100% - 2 * var(--gap)));
+  height: min(600px, calc(100% - var(--above) - 64px));
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.28);
+  overflow: hidden;
+  font: 400 14px/1.5 system-ui, sans-serif;
+  opacity: 0;
+  transform: translateY(8px) scale(0.98);
+  transform-origin: bottom left;
+  visibility: hidden;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease,
+    visibility 0s linear 0.2s;
+}
+.chat--open {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  transition:
+    opacity 0.25s ease,
+    transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0s;
+}
+
+.chat__header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 10px 10px 18px;
+  border-bottom: 1px solid rgba(43, 40, 35, 0.08);
+}
+.chat__title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font: 600 15px/1.3 system-ui, sans-serif;
+}
+
+.chat__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+.chat__icon:hover {
+  background: rgba(43, 40, 35, 0.08);
+  color: var(--ink);
+}
+
+.chat__scroll {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px 16px 8px;
+}
+
+.chat__intro p {
+  margin: 0 0 12px;
+}
+.chat__intro[hidden] {
+  display: none;
+}
+.chat__suggestions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chat__suggestion {
+  padding: 7px 12px;
+  border: 1px solid rgba(43, 40, 35, 0.18);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+.chat__suggestion:hover {
+  background: rgba(43, 40, 35, 0.06);
+}
+
+.chat__log {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chat__msg {
+  box-sizing: border-box;
+  /* The bubble grows smoothly with the answer (chat.ts): the text does not spill out meanwhile. */
+  overflow: hidden;
+  max-width: 88%;
+  padding: 9px 13px;
+  border-radius: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.chat__msg--user {
+  align-self: flex-end;
+  border-bottom-right-radius: 4px;
+  background: var(--accent);
+  color: var(--paper);
+}
+.chat__msg--guide {
+  align-self: flex-start;
+  border-bottom-left-radius: 4px;
+  background: rgba(43, 40, 35, 0.07);
+}
+/* A new message, and each piece of a streamed answer, fades in. */
+.chat__msg--new {
+  animation: chat-in 0.25s ease-out;
+}
+@keyframes chat-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.chat__piece {
+  animation: chat-fade 0.4s ease-out;
+}
+@keyframes chat-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Waiting for the first words: three dots. */
+.chat__msg--pending::after {
+  content: '•••';
+  letter-spacing: 3px;
+  color: var(--muted);
+  animation: chat-dots 1.2s ease-in-out infinite;
+}
+@keyframes chat-dots {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.chat__status {
+  min-height: 1.5em;
+  margin: 6px 2px 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-style: italic;
+}
+
+.chat__form {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 10px 12px 6px;
+  border-top: 1px solid rgba(43, 40, 35, 0.08);
+}
+/* Messages go to an AI provider: a reminder under the input (privacy policy). */
+.chat__privacy {
+  margin: 0;
+  padding: 0 16px 10px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.3;
+  text-align: center;
+}
+.chat__input {
+  flex: 1;
+  min-width: 0;
+  max-height: 120px;
+  overflow-y: hidden;
+  padding: 9px 14px;
+  border: 1px solid rgba(43, 40, 35, 0.18);
+  border-radius: 20px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  resize: none;
+}
+.chat__input:focus {
+  outline: none;
+  border-color: var(--ink);
+}
+.chat__send {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  cursor: pointer;
+}
+.chat--answering .chat__send svg {
+  fill: currentColor;
+  stroke: none;
+}
+
+.chat__icon:focus-visible,
+.chat__suggestion:focus-visible,
+.chat__send:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+@media (max-width: 720px) {
+  .chat {
+    --gap: 10px;
+    /* Floats over the tour and the buttons at the bottom, without taking the whole width. */
+    width: min(340px, calc(100% - 2 * var(--gap)));
+    height: min(60dvh, 520px, calc(100% - var(--above) - 58px));
+  }
+  .chat-toggle {
+    /* Next to the plan button (48px disc, plan.css). */
+    --gap: 10px;
+    left: calc(var(--gap) + 48px + 8px + env(safe-area-inset-left));
+  }
+  .chat__input {
+    /* 16px: iOS does not zoom on focus. */
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat,
+  .chat--open,
+  .chat-toggle,
+  .chat__icon,
+  .chat__suggestion {
+    transition: none;
+  }
+  .chat__msg--pending::after,
+  .chat__msg--new,
+  .chat__piece {
+    animation: none;
+  }
+}

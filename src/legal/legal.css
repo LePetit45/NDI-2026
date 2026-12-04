@@ -1,0 +1,110 @@
+/* Legal pages (mentions légales, confidentialité): a plain museum document, paper and ink. */
+
+:root {
+  --paper: #fbfaf7;
+  --ink: #2b2823;
+  --muted: #6b655c;
+  --rule: #e4dfd5;
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.6 system-ui, sans-serif;
+}
+
+.legal {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 32px 20px 64px;
+}
+.legal a {
+  color: inherit;
+}
+.legal__back {
+  margin: 0 0 24px;
+  font-size: 14px;
+}
+
+.legal h1,
+.legal h2,
+.legal h3 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.legal h1 {
+  margin: 0;
+  font-size: clamp(30px, 6vw, 42px);
+}
+.legal h2 {
+  margin: 40px 0 8px;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+  font-size: 22px;
+}
+.legal h3 {
+  margin: 24px 0 4px;
+  font-size: 18px;
+}
+.legal__updated {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.legal__lede {
+  margin: 20px 0 0;
+  font-size: 18px;
+  text-wrap: pretty;
+}
+
+.legal dl {
+  display: grid;
+  grid-template-columns: minmax(9rem, max-content) 1fr;
+  gap: 6px 20px;
+  margin: 12px 0 0;
+}
+.legal dt {
+  color: var(--muted);
+}
+.legal dd {
+  margin: 0;
+}
+@media (max-width: 520px) {
+  .legal dl {
+    grid-template-columns: 1fr;
+  }
+  .legal dd {
+    margin-bottom: 8px;
+  }
+}
+
+.legal__table {
+  width: 100%;
+  margin-top: 12px;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+.legal__table th,
+.legal__table td {
+  padding: 8px 12px 8px 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+.legal__table thead th {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+.legal__table code {
+  font-size: 13px;
+}
+
+.legal__footer {
+  margin-top: 48px;
+  color: var(--muted);
+  font-size: 14px;
+}

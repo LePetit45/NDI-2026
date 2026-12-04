@@ -11,23 +11,30 @@ Node.js ≥ 22.12 (`.nvmrc`).
 
 ```bash
 npm install
-npm run dev        # dev server on http://localhost:5173
+npm run dev        # site on http://localhost:5173 (proxies /api and /mcp to the server)
+npm run dev:server # API + MCP server on http://localhost:3000, restarts on change
+npm test           # server tests
 npm run typecheck  # TypeScript check
-npm run build      # typecheck + production build to dist/
-npm run preview    # serve the production build
+npm run check:data # validate the museum data (schema, links, exhibits, files)
+npm run data:schema # regenerate museum.schema.json and room.schema.json after editing src/data/schema.ts
+npm run build      # check:data + typecheck + production build to dist/
+npm run preview    # serve the production build (site only)
+npm start          # production server: built site + API + MCP
+docker compose up --build # production container, as deployed by Portainer (docs/deployment.md)
 ```
 
-Run `npm run build` before opening a PR.
+Run `npm run build` and `npm test` before opening a PR.
 
 ## Layers
 
 | Layer | Location | Role |
 |---|---|---|
-| Content | `src/data/museum.json`, `public/panoramas/`, `public/images/` | Single source of truth: rooms, positions, links, exhibits |
+| Content | `src/data/museum.json`, `src/data/rooms/<id>.json`, `public/panoramas/`, `public/images/` | Single source of truth. `museum.json`: metadata and room order. One file per room: the room, its positions and the items exhibited in it |
 | Data | `src/data/` | Types, loading and validation of the content |
 | Viewer | `src/viewer/` | 360° tour (Photo Sphere Viewer), transitions |
-| UI | `src/ui/` | Panels, plan, navigation, chat |
-| Server *(planned)* | `server/` | Serves the site, API, realtime events (SSE), MCP endpoint, AI guide |
+| UI | `src/ui/` | Panels, plan, navigation, visit code, guide chat |
+| Live visit | `src/live/` | Browser side of the live visit: visit code, SSE channel, view reports, AI orders carried out on screen |
+| Server | `server/` | Serves the site, API, realtime events (SSE), MCP endpoint, AI guide, anonymous audience counters (`/stats`). See [`docs/server.md`](docs/server.md), [`docs/mcp.md`](docs/mcp.md) and [`docs/guide.md`](docs/guide.md) |
 
 Rules: content is read only through the data layer. The MCP tools and the AI guide share the same server functions. Rooms, positions and exhibits are never hardcoded.
 
@@ -35,7 +42,8 @@ Rules: content is read only through the data layer. The MCP tools and the AI gui
 
 - Everything in the repo is in **English**: code, comments, docs, commit messages. Only the user-facing UI and museum content are in French.
 - TypeScript, no framework. Keep modules small, one responsibility each.
-- Angles in `museum.json` are in degrees; `yaw` 0 = top of the plan.
+- Angles in the museum data are in degrees. On a real panorama `yaw` is measured on the image (0 = centre); on a placeholder, `yaw` 0 = top of the plan.
+- Adding a room = adding `src/data/rooms/<id>.json` and its id to `rooms` in `museum.json`. The file name is the room id.
 - `three` stays pinned to the version used by Photo Sphere Viewer.
 - Secrets live in environment variables only.
 
@@ -52,6 +60,6 @@ Rules: content is read only through the data layer. The MCP tools and the AI gui
 - Open a feature PR against `main`.
 - Commit secrets (`.env`, API keys) or send the OpenRouter key to the browser.
 - Let an MCP tool or the AI guide modify museum content; actions only affect a visit, and require its visit code.
-- Hardcode rooms, positions or exhibits outside `museum.json`.
+- Hardcode rooms, positions or exhibits outside the museum data files (`src/data/museum.json`, `src/data/rooms/`).
 - Upgrade `three` independently of Photo Sphere Viewer.
 - Present a fictional invention as a real fact.

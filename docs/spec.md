@@ -31,15 +31,16 @@ Priorités, dans l'ordre :
 
 ### 3.1 Salles
 
-- Un **hall d'accueil**, point de départ de la visite, qui dessert les salles.
-- **6 salles thématiques** de même niveau : **Historique**, **Ville**, **Énergie**, **IA**, **Espace**, **Sport**.
+- Un **hall d'accueil**, point de départ et d'arrivée de la visite.
+- **6 salles thématiques** de même niveau : **Historique**, **Énergie**, **IA**, **Espace**, **Sport**, **Ville**.
+- Elles se visitent **en boucle, dans cet ordre** : hall → Historique → Énergie → IA → Espace → Sport → Ville → hall. La sortie de chaque salle mène à l'entrée de la suivante ; le hall n'a que deux portes (vers Historique et depuis Ville).
 - Le contenu précis de chaque salle est défini par l'équipe (voir Questions ouvertes).
 
 ### 3.2 Positions
 
 - **3 positions par salle en moyenne** (~19 panoramas avec le hall). Une salle peut en avoir plus ou moins.
 - Le nombre de salles, de positions et de liens n'est **jamais codé en dur** : tout est décrit dans les données (§ 6). Ajouter une position = ajouter un panorama + une entrée dans les données.
-- Le graphe de liens n'est pas linéaire : le visiteur choisit son chemin, et des passages directs entre salles sont possibles.
+- Les liens suivent le parcours en boucle (§ 3.1) et peuvent être empruntés dans les deux sens. Pour sauter directement à une position, le visiteur utilise le plan (V8).
 
 ### 3.3 Inventions
 
@@ -74,8 +75,8 @@ Priorités, dans l'ordre :
 | V5 | Annonce de salle | En entrant dans une nouvelle salle : grand titre animé + accroche. |
 | V6 | Vitrines | Marqueurs cliquables sur les inventions, superposés au panorama. |
 | V7 | Fiche | Panneau latéral (desktop) ou panneau du bas (mobile), avec animation d'ouverture. Fermeture par bouton, `Échap` ou changement de position. |
-| V8 | Plan | Plan cliquable de toutes les salles et positions, position courante mise en évidence. Clic = saut direct. |
-| V9 | Menu des salles | Accès direct à chaque salle (première position). |
+| V8 | Plan | Plan cliquable de toutes les salles et positions, en blanc : position courante mise en évidence (halo), positions déjà visitées pleines, mémorisées dans le navigateur. Nom d'une position au survol. Clic = saut direct. Desktop : mini-carte toujours affichée à droite. Mobile : bouton rond blanc en bas à gauche qui ouvre le plan. |
+| V9 | ~~Menu des salles~~ | Retiré : le plan (V8) donne déjà un accès direct à chaque position. |
 | V10 | Liens profonds | Chaque position a une URL (`/#energie-entree`), partageable. |
 | V11 | Code de visite | Affiché discrètement dans l'interface, copiable, avec une aide « Pilotez votre visite depuis votre IA ». |
 | V12 | Guide IA | Chat intégré au site (§ 5). |
@@ -119,18 +120,18 @@ Tools prévus (au moins 3, dont au moins un qui agit) :
 
 | Tool | Type | Paramètres | Rôle |
 |---|---|---|---|
-| `list_rooms` | lecture | aucun | Salles du musée avec leurs positions et le nombre d'inventions. |
-| `search_inventions` | lecture | texte libre, salle, période (années min/max) : tous optionnels | Recherche d'inventions ; renvoie titre, année, salle et identifiant. |
-| `get_invention` | lecture | identifiant | Fiche complète d'une invention et son emplacement (salle, position). |
+| `list_rooms` | lecture | aucun | Salles du musée avec leurs positions et le nombre d'expositions. |
+| `search_exhibits` | lecture | texte libre, salle, période (années min/max) : tous optionnels | Recherche d'expositions ; renvoie titre, année, salle et identifiant. |
+| `get_exhibit` | lecture | identifiant | Fiche complète d'une exposition et son emplacement (salle, position). |
 | `get_visit_state` | lecture | code de visite | Où se trouve le visiteur et quelle fiche est ouverte. Permet à l'IA de commenter ce qu'il regarde. |
-| `move_visitor` | **action** | code de visite, destination (salle, position ou invention) | Déplace le visiteur en direct, avec la transition habituelle, et le fait regarder vers la vitrine si la cible est une invention. |
-| `open_invention` | **action** | code de visite, identifiant | Ouvre la fiche d'une invention chez le visiteur (en l'y emmenant si besoin). |
+| `move_visitor` | **action** | code de visite, destination (salle, position ou exposition) | Déplace le visiteur en direct, avec la transition habituelle, et le fait regarder vers la vitrine si la cible est une exposition. |
+| `open_exhibit` | **action** | code de visite, identifiant | Ouvre la fiche d'une exposition chez le visiteur (en l'y emmenant si besoin). |
 
 Scénarios de démonstration visés :
 
-- « Quelles inventions du sport datent d'après 2035 ? » → `search_inventions`
-- « Emmène-moi voir la plus vieille invention de la salle Énergie » → `search_inventions` puis `move_visitor`
-- « Qu'est-ce que je regarde, là ? » → `get_visit_state` puis `get_invention`
+- « Quelles expositions du sport datent d'après 2035 ? » → `search_exhibits`
+- « Emmène-moi voir la plus vieille exposition de la salle Énergie » → `search_exhibits` puis `move_visitor`
+- « Qu'est-ce que je regarde, là ? » → `get_visit_state` puis `get_exhibit`
 - Une IA externe fait la visite guidée sur l'écran du visiteur, salle après salle.
 
 ### 5.3 Guide IA du site
@@ -170,25 +171,33 @@ Un README dédié explique comment brancher le serveur depuis Claude (connecteur
 
 ## 6. Données
 
-- Le contenu du musée tient dans **un fichier `museum.json`** versionné dans le dépôt : source unique de vérité.
-- Il est lu par le serveur, qui le sert au site (`/api/museum`) et l'utilise pour les tools MCP. Modifier le contenu = modifier le fichier, puis redéployer.
-- Il est **validé automatiquement** (schéma + cohérence) au démarrage et dans la CI : liens vers des positions existantes, liens retour présents, vitrines vers des inventions existantes, identifiants uniques.
-- Angles en degrés. Convention : `yaw` = direction sur le plan (0 = haut du plan), `pitch` = 0 à l'horizon.
+- Le contenu du musée est versionné dans le dépôt, dans `src/data/` : source unique de vérité.
+  - `museum.json` : titre, sous-titre, position de départ et **ordre des salles**.
+  - `rooms/<id>.json` : **un fichier par salle**, avec la salle, ses positions et les inventions qui y sont exposées. Le nom du fichier est l'identifiant de la salle.
+- Ajouter une salle = créer son fichier et ajouter son identifiant dans `museum.json`.
+- Les liens entre salles se font par identifiant de position (`"to": "sport-fond"`) : les identifiants de positions et d'inventions sont uniques dans tout le musée.
+- Les données sont lues par le serveur, qui les sert au site (`/api/museum`) et les utilise pour les tools MCP. Modifier le contenu = modifier les fichiers, puis redéployer.
+- Elles sont **validées automatiquement** (schéma + cohérence) au démarrage et dans la CI (`npm run check:data`) : chaque salle listée a son fichier, liens vers des positions existantes, liens retour présents, vitrines vers des inventions existantes, identifiants uniques. Les erreurs indiquent le fichier concerné.
+- Angles en degrés, `pitch` = 0 à l'horizon. Pour une position avec un vrai panorama, `yaw` se mesure sur l'image (0 = centre de l'image, positif vers la droite) : les portes et vitrines s'y calent. Pour un panorama provisoire, `yaw` = direction sur le plan (0 = haut du plan), et un lien sans `yaw` pointe vers sa cible sur le plan.
+- Une invention est exposée à une seule vitrine (`markers` d'une position), mais cette vitrine se voit souvent depuis les autres positions de la salle : `visible` liste, pour une position, les vitrines des autres positions de sa salle qu'on y aperçoit, avec leur angle sur ce panorama. Elles sont cliquables comme les siennes.
 
-Structure (reprise du POC, à affiner) :
+Structure :
 
 ```jsonc
-{
-  "meta":   { "title": "…", "startNode": "hall" },
-  "rooms":  [{ "id": "energie", "name": "Énergie", "tagline": "…", "color": "#…" }],
-  "nodes":  [{ "id": "energie-entree", "room": "energie", "name": "…",
-               "panorama": "/panoramas/energie-entree.webp",
-               "plan": { "x": 38, "y": 66 },
-               "links":   [{ "to": "hall", "yaw": 36, "pitch": -5 }],
-               "markers": [{ "item": "perovskite", "yaw": -54, "pitch": 4 }] }],
-  "items":  [{ "id": "perovskite", "title": "…", "year": 2009, "authors": "…",
-               "summary": "…", "anecdote": "…", "image": null, "source": "reel" }]
-}
+// src/data/museum.json
+{ "meta": { "title": "…", "subtitle": "…", "startNode": "hall" },
+  "rooms": ["hall", "historique", "energie", "ia", "espace", "sport", "ville"] }
+
+// src/data/rooms/energie.json
+{ "id": "energie", "kind": "theme", "name": "Énergie", "tagline": "…", "color": "#d39b2a",
+  "entryNode": "energie-entree",
+  "nodes": [{ "id": "energie-entree", "name": "…",
+              "panorama": "/panoramas/energie-entree.webp",
+              "plan": { "x": 66, "y": 59 },
+              "links":   [{ "to": "hall" }, { "to": "energie-fond", "yaw": 36 }],
+              "markers": [{ "item": "essor-photovoltaique", "yaw": -54, "pitch": 4 }] }],
+  "items": [{ "id": "essor-photovoltaique", "title": "…", "year": 2008, "authors": "…",
+              "summary": "…", "anecdote": "…", "image": null, "source": "reel" }] }
 ```
 
 ## 7. Panoramas
@@ -197,7 +206,7 @@ Structure (reprise du POC, à affiner) :
 
 - Image **équirectangulaire 2:1**, 4096 × 2048 minimum, 8192 × 4096 visé si le poids reste raisonnable. WebP, ~1-3 Mo.
 - Les panoramas montrent des **salles vides** (architecture, lumière, socles et cimaises vides). Les inventions sont **superposées par le site** (vitrines, cartels, visuels) à partir des données. Changer le contenu ne demande donc jamais de refaire une image.
-- Toutes les positions sont orientées de la même façon (0° = haut du plan), pour que les transitions soient cohérentes.
+- Chaque panorama a sa propre orientation : les angles des portes et des vitrines sont relevés sur l'image (§ 6). À l'arrivée par une porte, le visiteur regarde à l'opposé de la porte par laquelle il est entré, donc dans le sens de la marche.
 
 ### 7.2 Production
 
@@ -214,7 +223,7 @@ Structure (reprise du POC, à affiner) :
 | Serveur | Node.js + TypeScript : sert le site buildé, l'API (`/api`), le flux temps réel (SSE) et le MCP (`/mcp`) |
 | MCP | SDK officiel TypeScript (`@modelcontextprotocol/sdk`), transport Streamable HTTP |
 | Guide IA | OpenRouter (API compatible OpenAI) avec appel de tools |
-| Données | `museum.json` versionné ; visites en cours en mémoire (pas de base de données) |
+| Données | `src/data/museum.json` + un fichier JSON par salle, versionnés ; visites en cours en mémoire (pas de base de données) |
 | Déploiement | Image Docker + `docker-compose.yml`, stack Portainer en GitOps sur la branche `main`, HTTPS assuré par le reverse proxy existant |
 
 Variables d'environnement (à compléter) : `PUBLIC_URL`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `VISIT_TTL_MINUTES`, `RATE_LIMIT_*`.
