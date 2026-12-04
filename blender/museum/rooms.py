@@ -449,15 +449,72 @@ class RoomBuilder:
                 inlay.prism(pts, lambda a, b, t: (a, b, t), z0, z1)
 
     # -------------------------------------------------------------- furniture
-    def plinth(self, x, y, size=0.62, height=1.1, vitrine=True):
+    def plinth(self, x, y, size=0.62, height=1.1, facing=None):
+        """White plinth; with `facing`, a slanted reading desk with a label on top."""
         white = self.mb(self.mat('plinth'))
         white.box(x - size / 2, x + size / 2, y - size / 2, y + size / 2, 0, height)
-        if vitrine:
-            g = size * 0.84
-            self.mb(self.shared['glass']).box(x - g / 2, x + g / 2, y - g / 2, y + g / 2,
-                                              height, height + 0.5)
-        self.plinths.append((x, y, height))
+        top = height
+        if facing is not None:
+            top = self.label_desk(x, y, height, facing)
+        self.plinths.append((x, y, top))
         self.obstacles.append((x, y, size * 0.7))
+
+    def label_desk(self, x, y, h, facing):
+        """Slanted desk carrying a museum label filled with fake text.
+
+        The text is made of blocks (title bar, lines of "words", a thumbnail):
+        it reads as text from afar but contains no real letters.
+        """
+        fwd = Vector((facing[0], facing[1], 0)).normalized()   # towards the visitor
+        side = Vector((-fwd.y, fwd.x, 0))
+        base = Vector((x, y, h))
+        depth, half_w, tilt = 0.30, 0.23, math.radians(32)
+        rise = depth * math.tan(tilt)
+        # Wedge: front edge low (towards the visitor), back edge high
+        prof = [(depth / 2, 0.0), (depth / 2, 0.03), (-depth / 2, 0.03 + rise), (-depth / 2, 0.0)]
+        self.mb(self.mat('plinth')).prism(
+            prof, lambda d, z, a: base + fwd * d + side * a + Vector((0, 0, z)), -half_w, half_w)
+        # Frame of the sloped face: origin at the front edge, t goes up the slope
+        origin = base + fwd * (depth / 2) + Vector((0, 0, 0.03))
+        up = (-fwd * depth + Vector((0, 0, rise))).normalized()
+        normal = side.cross(up)
+        if normal.z < 0:
+            normal = -normal
+        length = math.hypot(depth, rise)
+
+        def quad(mb, s0, s1, t0, t1, lift):
+            mb.prism([(s0, t0), (s1, t0), (s1, t1), (s0, t1)],
+                     lambda s, t, k: origin + side * s + up * t + normal * k, lift, lift + 0.0015)
+
+        paper, ink = self.mb(self.shared['paper']), self.mb(self.shared['ink'])
+        margin = 0.025
+        quad(paper, -half_w + margin, half_w - margin, margin, length - margin, 0.0)
+        rng = self._label_rng()
+        left, right = -half_w + 0.05, half_w - 0.05
+        t = length - 0.06
+        quad(ink, left, left + rng.uniform(0.18, 0.3), t - 0.022, t, 0.0015)          # title
+        t -= 0.04
+        quad(self.mb(self.shared['ink_light']), left, left + rng.uniform(0.1, 0.16), t - 0.012, t, 0.0015)
+        t -= 0.03
+        thumb = rng.random() < 0.6
+        if thumb:
+            quad(self.mb(self.shared['ink_light']), right - 0.1, right, t - 0.11, t, 0.0015)
+        while t > 0.05:
+            end = right - (0.12 if thumb and t > length - 0.25 else 0.0)
+            s = left
+            while s < end - 0.03:
+                w = rng.uniform(0.015, 0.06)
+                quad(ink, s, min(s + w, end), t - 0.008, t, 0.0015)
+                s += w + 0.012
+            t -= 0.018
+            if rng.random() < 0.15:
+                t -= 0.014    # paragraph break
+        return h + 0.03 + rise
+
+    def _label_rng(self):
+        import random
+        self._labels = getattr(self, '_labels', 0) + 1
+        return random.Random(f'{self.r.id}-{self._labels}')
 
     def marker_plinths(self):
         """A plinth in the direction of every exhibit marker of the data."""
@@ -470,7 +527,7 @@ class RoomBuilder:
                     continue
                 x, y = cam.local[0] + d[0] * dist, cam.local[1] + d[1] * dist
                 height = max(0.8, min(1.2, EYE + math.tan(math.radians(pitch)) * dist - 0.45))
-                self.plinth(x, y, 0.62, height)
+                self.plinth(x, y, 0.62, height, facing=(-d[0], -d[1]))
 
     # ----------------------------------------------------------------- lights
     def track_lights(self):

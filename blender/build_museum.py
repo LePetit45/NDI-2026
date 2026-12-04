@@ -146,6 +146,10 @@ def setup_compositor(scene):
 def build(scene):
     shared = make_materials()
     shared['plinth'] = shared['white']
+    from museum.materials import simple
+    shared['paper'] = simple('Cartel_papier', (0.82, 0.79, 0.71), 0.6)
+    shared['ink'] = simple('Cartel_encre', (0.06, 0.055, 0.05), 0.5)
+    shared['ink_light'] = simple('Cartel_gris', (0.35, 0.33, 0.30), 0.5)
     themes = make_themes(shared)
     museum, rooms = build_layout()
     by_id = {r.id: r for r in rooms}
