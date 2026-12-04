@@ -93,7 +93,7 @@
   place-items: center;
 }
 .sheet__visual-year {
-  font: 600 64px/1 Georgia, 'Times New Roman', serif;
+  font: 700 64px/1 system-ui, sans-serif;
   letter-spacing: -0.02em;
   color: color-mix(in srgb, var(--c) 70%, var(--ink));
 }
@@ -119,7 +119,7 @@
 }
 .sheet__title {
   margin: 0 0 6px;
-  font: 600 26px/1.2 Georgia, 'Times New Roman', serif;
+  font: 700 26px/1.2 system-ui, sans-serif;
 }
 .sheet__authors {
   margin: 0 0 16px;
