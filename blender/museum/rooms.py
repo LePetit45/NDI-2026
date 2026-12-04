@@ -19,7 +19,7 @@ from . import materials as M
 PIL_W = 0.66
 PIL_D = 0.24
 NICHE_W, NICHE_D, NICHE_SILL, NICHE_SPRING = 1.9, 0.34, 0.55, 2.7
-VESTIBULE_H = 4.2
+VESTIBULE_H = 5.0
 FONT_CANDIDATES = ['C:/Windows/Fonts/pala.ttf', 'C:/Windows/Fonts/georgia.ttf']
 
 
@@ -174,9 +174,12 @@ class RoomBuilder:
         if vault_mat is not stone:
             mass.data.materials.append(vault_mat)
 
+        self.cutter_objects = []
+
         def cutter(name, mb, material):
             obj = mb.to_object(name, material, cutters, sharp_angle=60)
             obj.display_type = 'WIRE'
+            self.cutter_objects.append(obj)
             return obj
 
         mb = MeshBuilder()
@@ -373,7 +376,7 @@ class RoomBuilder:
                 back = Frame(f.p1 + shift, f.p0 + shift)
                 ub = back.length - d.u
                 self.door_surround(back, ub, d.width, d.spring)
-                self.inscription(back, r.name.upper(), ub, d.spring + d.width / 2 + 0.33, 0.24)
+                self.inscription(back, r.name.upper(), ub, d.spring + d.width / 2 + 0.62, 0.26)
         for (w, u, width, sill, spring) in self.openings:
             self.door_surround(r.walls[w], u, width, spring, sill)
 
@@ -474,8 +477,9 @@ class RoomBuilder:
         r, S = self.r, self.S
         metal = self.mb(self.shared['metal'])
         if r.kind == 'hall':
-            rails = [((-3.8, y), (3.8, y)) for y in (-2.8, 2.8)]
-            z = S + 2.2
+            h = r.walls['S'].length / 2
+            rails = [((-h + 1.5, y), (h - 1.5, y)) for y in (-h + 2.6, h - 2.6)]
+            z = S + 1.4
         else:
             rails = []
             for off in (-2.4, 2.4):
@@ -565,7 +569,8 @@ class RoomBuilder:
     def preview_camera(self, scene_col):
         r = self.r
         if r.kind == 'hall':
-            eye, target = (0.0, -4.6, 1.6), (0.0, 6.0, 3.4)
+            h = r.walls['S'].length / 2
+            eye, target = (h - 2.0, h - 2.5, 1.7), (-h * 0.4, -h, 1.9)
         else:
             cams = r.cameras
             a, b = Vector(cams[0].local), Vector(cams[-1].local)
@@ -608,5 +613,8 @@ class RoomBuilder:
         for obj in list(self.col.all_objects):
             if obj is not pivot and obj.parent is None:
                 obj.parent = pivot
+        # Hide the boolean cutters in the viewport (they still drive the modifier)
+        for obj in self.cutter_objects:
+            obj.hide_set(True)
         self.cameras(scene_col)
         self.preview_camera(scene_col)

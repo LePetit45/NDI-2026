@@ -22,11 +22,11 @@ from dataclasses import dataclass, field
 
 from .builder import Frame, convex_hull, line_intersection
 
-SCALE = 0.5          # metres per plan unit (plan is 0-100)
-RING_IN = 10.0       # inner wall axis of the ring, from the hall node (m)
-RING_OUT = 20.0      # outer wall axis of the ring
+SCALE = 0.6          # metres per plan unit (plan is 0-100)
+RING_IN = 13.0       # inner wall axis of the ring, from the hall node (m)
+RING_OUT = 23.0      # outer wall axis of the ring
 HALF_WALL = 0.5
-HALL_HALF = 5.5      # half size of the square hall interior
+HALL_HALF = 8.0      # half size of the square hall interior
 EYE = 1.6
 DOOR_W = 2.4
 DOOR_SPRING = 2.6
@@ -248,7 +248,7 @@ def _hall_geometry(hall, ring):
         core.append(line_intersection(pa, da, pb, db))
     hall.footprint = core
     hall.vault = 'groin'
-    hall.spring = 5.4
+    hall.spring = 6.0
     hall.radius = h
     hall.center_cross = 0.0
 

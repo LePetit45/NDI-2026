@@ -119,6 +119,181 @@ def bays(rb, wall, margin=0.35):
     return spans
 
 
+def olive_tree(rb, p, rng):
+    """Olive tree in a stone planter, standing at floor point p."""
+    planters = rb.mb(rb.mat('dressed'))
+    soil, bark, leaves = rb.mb(rb.t['soil']), rb.mb(rb.t['bark']), rb.mb(rb.t['leaves'])
+    planters.box(p.x - 0.55, p.x + 0.55, p.y - 0.55, p.y + 0.55, 0, 0.55)
+    soil.box(p.x - 0.48, p.x + 0.48, p.y - 0.48, p.y + 0.48, 0.5, 0.53)
+    trunk_top = Vector((p.x + rng.uniform(-0.15, 0.15), p.y + rng.uniform(-0.15, 0.15), 1.9))
+    base = Vector((p.x, p.y, 0.5))
+    cylinder_mesh(bark, 0.07, (base + trunk_top) / 2, trunk_top - base, (trunk_top - base).length, 10)
+    for _ in range(3):
+        tip = trunk_top + Vector((rng.uniform(-0.5, 0.5), rng.uniform(-0.5, 0.5), rng.uniform(0.3, 0.6)))
+        cylinder_mesh(bark, 0.035, (trunk_top + tip) / 2, tip - trunk_top, (tip - trunk_top).length, 8)
+    for _ in range(60):
+        c = trunk_top + Vector((rng.gauss(0, 0.45), rng.gauss(0, 0.45), rng.uniform(0.1, 1.0)))
+        leaves.sphere(c, rng.uniform(0.08, 0.17), 1)
+
+
+# ------------------------------------------------------------------------ hall
+
+def _text(rb, text, size, mat, matrix, extrude=0.008, align='CENTER'):
+    curve = bpy.data.curves.new(f'texte_{text[:12]}', 'FONT')
+    curve.body = text
+    curve.align_x = align
+    curve.align_y = 'CENTER'
+    curve.size = size
+    curve.space_character = 1.15
+    curve.extrude = extrude
+    from .rooms import _font
+    font = _font()
+    if font:
+        curve.font = font
+    obj = bpy.data.objects.new(curve.name, curve)
+    obj.data.materials.append(mat)
+    obj.matrix_basis = matrix
+    rb.col.objects.link(obj)
+
+
+def _wall_matrix(f, u, v, z, spin=0.0):
+    """Text standing on a wall, facing the room; spin turns it in its plane."""
+    return (Matrix.Translation(f(u, v, z)) @ Matrix.Rotation(f.rotation_z(), 4, 'Z')
+            @ Matrix.Rotation(math.pi / 2, 4, 'X') @ Matrix.Rotation(spin, 4, 'Z'))
+
+
+def hall_decor(rb):
+    r = rb.r
+    S = rb.S
+    h = r.walls['S'].length / 2
+    rng = random.Random('hall')
+    oak, white, bronze = rb.mb(rb.t['oak']), rb.mb(rb.mat('plinth')), rb.mb(rb.shared['bronze'])
+
+    # --- Banners in the colours of the rooms, on the side of their room
+    ring = sorted((x for x in rb.rooms.values() if x.kind != 'hall'), key=lambda x: x.phi % (2 * math.pi))
+    east = [x for x in ring if 0 < x.phi % (2 * math.pi) < math.pi]
+    west = [x for x in ring if x not in east]
+    for wall, group in (('E', east), ('W', west[::-1])):
+        f = r.walls[wall]
+        n = len(group)
+        for k, room in enumerate(group):
+            # E wall runs south -> north, so the first (northern) room is last
+            u = f.length * (n - k) / (n + 1) if wall == 'E' else f.length * (k + 1) / (n + 1)
+            mat = rb.t['fabric'].get(room.id)
+            if mat is None:
+                from .builder import hex_to_linear
+                mat = M.simple(f'Banniere_{room.id}', hex_to_linear(room.color), 0.85)
+                rb.t['fabric'][room.id] = mat
+            f.box(rb.mb(mat), u - 0.55, u + 0.55, 0.62, 0.64, 1.5, S - 0.6)
+            f.box(bronze, u - 0.68, u + 0.68, 0.6, 0.66, S - 0.62, S - 0.56)
+            f.box(bronze, u - 0.02, u + 0.02, 0.0, 0.64, S - 0.62, S - 0.56)
+            # pointed lower edge (two small dark triangles would be overkill: a bronze weight bar)
+            f.box(bronze, u - 0.56, u + 0.56, 0.6, 0.66, 1.46, 1.5)
+            _text(rb, room.name.upper(), 0.3, rb.t['banner_text'],
+                  _wall_matrix(f, u, 0.646, (1.5 + S - 0.6) / 2, spin=math.pi / 2), 0.002)
+
+    # --- Gift shop along the south wall
+    f = r.walls['S']
+    shelf_top = 2.7
+    items = rb.t['souvenirs']
+    for k in range(6):
+        lo = 1.2 + k * (f.length - 2.4) / 6 + 0.05
+        hi = 1.2 + (k + 1) * (f.length - 2.4) / 6 - 0.05
+        f.box(oak, lo, lo + 0.05, 0, 0.5, 0, shelf_top)
+        f.box(oak, hi - 0.05, hi, 0, 0.5, 0, shelf_top)
+        f.box(oak, lo, hi, 0, 0.02, 0, shelf_top)
+        for z in (0.1, 0.65, 1.2, 1.75, 2.3):
+            f.box(oak, lo + 0.05, hi - 0.05, 0, 0.5, z, z + 0.035)
+            u = lo + 0.12
+            while u < hi - 0.2:
+                kind = rng.random()
+                mat = rb.mb(rng.choice(items))
+                p = f(u, 0.25, z + 0.035)
+                if kind < 0.45:      # books
+                    w = rng.uniform(0.03, 0.06)
+                    f.box(mat, u, u + w, 0.08, 0.36, z + 0.035, z + 0.035 + rng.uniform(0.2, 0.32))
+                    u += w + 0.004
+                elif kind < 0.7:     # mugs
+                    cylinder_mesh(mat, 0.045, (p.x, p.y, z + 0.085), (0, 0, 1), 0.1, 16)
+                    u += 0.14
+                elif kind < 0.85:    # small globes and planets
+                    mat.sphere((p.x, p.y, z + 0.035 + 0.08), 0.08, 2)
+                    u += 0.2
+                else:                # boxed models
+                    f.box(mat, u, u + 0.18, 0.1, 0.34, z + 0.035, z + 0.035 + 0.22)
+                    u += 0.24
+    _text(rb, 'BOUTIQUE', 0.42, rb.shared['bronze'], _wall_matrix(f, f.length / 2, 0.03, 3.45))
+
+    # Display tables with souvenirs
+    for x in (-3.4, 0.0, 3.4):
+        y = -h + 2.6
+        oak.box(x - 0.85, x + 0.85, y - 0.45, y + 0.45, 0.80, 0.85)
+        white.box(x - 0.75, x + 0.75, y - 0.38, y + 0.38, 0.0, 0.80)
+        for _ in range(10):
+            px, py = x + rng.uniform(-0.7, 0.6), y + rng.uniform(-0.32, 0.25)
+            mat = rb.mb(rng.choice(items))
+            if rng.random() < 0.5:
+                mat.box(px, px + 0.16, py, py + 0.22, 0.85, 0.85 + rng.uniform(0.03, 0.12))
+            else:
+                cylinder_mesh(mat, 0.045, (px, py, 0.9), (0, 0, 1), 0.1, 16)
+        rb.plinths.append((x, y, 0.9))
+        rb.obstacles.append((x, y, 1.0))
+
+    # Cash desk
+    cx, cy = h - 1.6, -h + 3.4
+    white.box(cx - 0.35, cx + 0.35, cy - 1.1, cy + 1.1, 0, 1.0)
+    oak.box(cx - 0.42, cx + 0.42, cy - 1.18, cy + 1.18, 1.0, 1.05)
+    rb.mb(rb.shared['metal']).box(cx - 0.1, cx + 0.1, cy + 0.4, cy + 0.65, 1.05, 1.3)
+    rb.plinths.append((cx, cy, 1.05))
+    rb.obstacles.append((cx, cy, 1.2))
+
+    # --- Welcome desk (curved), west side, facing the centre
+    dx, dy = -h + 2.2, 1.5
+    pts_out = [(dx + 1.6 * math.cos(a), dy + 1.6 * math.sin(a))
+               for a in [math.radians(t) for t in range(-60, 61, 6)]]
+    pts_in = [(dx + 1.15 * math.cos(a), dy + 1.15 * math.sin(a))
+              for a in [math.radians(t) for t in range(60, -61, -6)]]
+    white.prism(pts_out + pts_in, lambda a, b, t: (a, b, t), 0.0, 1.05, smooth_sides=True)
+    pts_out = [(dx + 1.68 * math.cos(a), dy + 1.68 * math.sin(a))
+               for a in [math.radians(t) for t in range(-62, 63, 6)]]
+    pts_in = [(dx + 1.07 * math.cos(a), dy + 1.07 * math.sin(a))
+              for a in [math.radians(t) for t in range(62, -63, -6)]]
+    oak.prism(pts_out + pts_in, lambda a, b, t: (a, b, t), 1.05, 1.1, smooth_sides=True)
+    from .builder import Frame
+    front = Frame((dx + 1.62, dy + 1.0), (dx + 1.62, dy - 1.0))
+    _text(rb, 'ACCUEIL', 0.17, rb.shared['bronze'], _wall_matrix(front, 1.0, 0.0, 0.72), 0.006)
+    rb.plinths.append((dx + 1.0, dy, 1.1))
+    rb.obstacles.append((dx + 1.0, dy, 1.8))
+
+    # --- Benches facing the centre
+    for x in (-4.0, 4.0):
+        if x < 0:
+            continue   # west side has the welcome desk
+        oak.box(x - 0.25, x + 0.25, -1.1, 1.1, 0.42, 0.47)
+        white.box(x - 0.2, x + 0.2, -1.0, -0.8, 0.0, 0.42)
+        white.box(x - 0.2, x + 0.2, 0.8, 1.0, 0.0, 0.42)
+        rb.obstacles.append((x, 0.0, 1.2))
+
+    # --- Olive trees in the northern corners
+    for x in (-h + 1.5, h - 1.5):
+        olive_tree(rb, Vector((x, h - 1.5, 0)), rng)
+        rb.obstacles.append((x, h - 1.5, 0.8))
+
+    # --- Bronze ring chandelier under the oculus
+    zc = S + 2.6
+    torus(bronze, (0, 0, zc), 3.0, 0.05, seg=128, ring=10)
+    torus(bronze, (0, 0, zc + 0.35), 2.2, 0.035, seg=96, ring=8)
+    globes = rb.mb(rb.t['globe'])
+    for k in range(28):
+        a = 2 * math.pi * k / 28
+        globes.sphere((3.0 * math.cos(a), 3.0 * math.sin(a), zc - 0.12), 0.075, 2)
+    for k in range(3):
+        a = 2 * math.pi * k / 3 + 0.3
+        x, y = 3.0 * math.cos(a), 3.0 * math.sin(a)
+        rb.mb(rb.shared['metal']).box(x - 0.005, x + 0.005, y - 0.005, y + 0.005, zc, rb.ceiling_z(x, y) + 0.05)
+    point_light(rb, 'lustre', (0, 0, zc - 0.3), 700, (1.0, 0.78, 0.5), 2.0)
+
+
 # ------------------------------------------------------------------ historique
 
 def historique_decor(rb):
@@ -323,25 +498,12 @@ def ville_decor(rb):
     # Olive trees in stone planters along the outer wall
     fo = r.walls['outer']
     rng = random.Random('oliviers')
-    planters = rb.mb(rb.mat('dressed'))
-    soil, bark, leaves = rb.mb(rb.t['soil']), rb.mb(rb.t['bark']), rb.mb(rb.t['leaves'])
     for lo, hi in bays(rb, 'outer', 0.3):
         u = (lo + hi) / 2
         p = fo(u, 1.1, 0)
         if not rb.free(p.x, p.y, 0.6):
             continue
-        planters.box(p.x - 0.55, p.x + 0.55, p.y - 0.55, p.y + 0.55, 0, 0.55)
-        soil.box(p.x - 0.48, p.x + 0.48, p.y - 0.48, p.y + 0.48, 0.5, 0.53)
-        trunk_top = Vector((p.x + rng.uniform(-0.15, 0.15), p.y + rng.uniform(-0.15, 0.15), 1.9))
-        base = Vector((p.x, p.y, 0.5))
-        cylinder_mesh(bark, 0.07, (base + trunk_top) / 2, trunk_top - base, (trunk_top - base).length, 10)
-        # Two forked branches and a light, airy crown of small leaf clusters
-        for _ in range(3):
-            tip = trunk_top + Vector((rng.uniform(-0.5, 0.5), rng.uniform(-0.5, 0.5), rng.uniform(0.3, 0.6)))
-            cylinder_mesh(bark, 0.035, (trunk_top + tip) / 2, tip - trunk_top, (tip - trunk_top).length, 8)
-        for _ in range(60):
-            c = trunk_top + Vector((rng.gauss(0, 0.45), rng.gauss(0, 0.45), rng.uniform(0.1, 1.0)))
-            leaves.sphere(c, rng.uniform(0.08, 0.17), 1)
+        olive_tree(rb, p, rng)
         rb.obstacles.append((p.x, p.y, 0.8))
         rb.plinths.append((p.x, p.y, 2.0))
 
@@ -374,8 +536,25 @@ def ville_decor(rb):
 # ---------------------------------------------------------------------- themes
 
 def make_themes(shared):
-    stone_cols = [(0.56, 0.47, 0.32), (0.44, 0.35, 0.22), (0.30, 0.25, 0.18)]
     themes = {}
+    tree = dict(
+        soil=M.simple('Terre', (0.08, 0.06, 0.04), 0.95),
+        bark=M.noisy('Ecorce', (0.25, 0.21, 0.16), (0.14, 0.11, 0.08), 20.0, 0.9, bump=0.6),
+        leaves=M.noisy('Feuillage_olivier', (0.22, 0.27, 0.16), (0.36, 0.40, 0.27), 12.0, 0.7, bump=0.8),
+    )
+    oak = M.tile_floor('Chene', (2.0, 0.08), [(0.30, 0.17, 0.08), (0.26, 0.14, 0.06),
+                                              (0.22, 0.12, 0.05)], roughness=0.5, coat=0.0)
+
+    themes['hall'] = dict(
+        light=(1.0, 0.80, 0.58), niches=False, ledge_walls=('E', 'W'), spot_energy=360,
+        oak=oak, fabric={},
+        banner_text=M.simple('Texte_banniere', (0.92, 0.9, 0.85), 0.6),
+        globe=M.simple('Globe_lumineux', (1.0, 0.9, 0.75), 0.3, emission=(1.0, 0.8, 0.55), strength=30),
+        souvenirs=[M.simple(f'Souvenir_{i}', c, 0.45) for i, c in enumerate(
+            [(0.55, 0.30, 0.12), (0.35, 0.12, 0.08), (0.10, 0.20, 0.35), (0.40, 0.33, 0.55),
+             (0.20, 0.32, 0.22), (0.75, 0.70, 0.62), (0.05, 0.05, 0.06), (0.65, 0.45, 0.15)])],
+        decor=hall_decor, **tree,
+    )
 
     themes['historique'] = dict(
         light=(1.0, 0.72, 0.46), cove_accent=0.15, niches=False, ledge_walls=('inner',),
@@ -385,8 +564,7 @@ def make_themes(shared):
                                                          (0.10, 0.06, 0.03)],
                            roughness=0.35, coat=0.3, offset=0.5),
         brass=M.simple('Laiton', (0.75, 0.52, 0.22), 0.25, 1.0),
-        oak=M.tile_floor('Chene', (2.0, 0.08), [(0.30, 0.17, 0.08), (0.26, 0.14, 0.06),
-                                                (0.22, 0.12, 0.05)], roughness=0.5, coat=0.0),
+        oak=oak,
         card=M.simple('Carton_archive', (0.55, 0.47, 0.36), 0.8),
         card2=M.simple('Carton_gris', (0.25, 0.27, 0.30), 0.7),
         decor=historique_decor,
@@ -447,15 +625,12 @@ def make_themes(shared):
         lattice=M.lattice('Moucharabieh', (0.33, 0.20, 0.10)),
         wood=M.simple('Bois_sombre', (0.28, 0.16, 0.08), 0.5),
         glow=M.simple('Lueur_ambre', (1.0, 0.7, 0.4), 0.5, emission=(1.0, 0.62, 0.3), strength=4),
-        soil=M.simple('Terre', (0.08, 0.06, 0.04), 0.95),
-        bark=M.noisy('Ecorce', (0.25, 0.21, 0.16), (0.14, 0.11, 0.08), 20.0, 0.9, bump=0.6),
-        leaves=M.noisy('Feuillage_olivier', (0.22, 0.27, 0.16), (0.36, 0.40, 0.27), 12.0, 0.7, bump=0.8),
         sand=M.noisy('Sable', (0.80, 0.66, 0.45), (0.70, 0.56, 0.38), 0.05, 0.95, bump=0.1),
         sea=M.simple('Mer', (0.05, 0.25, 0.32), 0.05, 0.0),
         tower_a=M.tower_glass('Tour_verre_bleu', (0.30, 0.45, 0.55)),
         tower_b=M.tower_glass('Tour_verre_or', (0.65, 0.55, 0.40)),
         sand_build=M.simple('Batiment_sable', (0.78, 0.68, 0.52), 0.8),
         prepare=ville_prepare,
-        decor=ville_decor,
+        decor=ville_decor, **tree,
     )
     return themes
