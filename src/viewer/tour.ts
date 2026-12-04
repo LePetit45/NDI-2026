@@ -280,7 +280,8 @@ async function toPsvNode(museum: Museum, node: MuseumNode): Promise<VirtualTourN
     name: node.name,
     panorama: node.panorama ?? (await placeholderPanorama(museum, node)),
     links: node.links.map((l) => ({ nodeId: l.to, position: { yaw: rad(l.yaw), pitch: rad(l.pitch) } })),
-    markers: node.markers.map((m) => {
+    // Showcases of the node, and those of the other nodes of the room that can be seen from it.
+    markers: museum.seenFrom(node.id).map((m) => {
       const item = museum.getItem(m.item)!;
       return {
         id: `${node.id}::${m.item}`,

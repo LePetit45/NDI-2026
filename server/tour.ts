@@ -16,7 +16,8 @@ export function getVisitState({ museum, visits }: Context, code: string) {
   const visit = visits.get(code);
   const { node: nodeId, item: itemId, yaw } = visit.view;
   const node = museum.getNode(nodeId)!;
-  const here = node.markers.map((m) => ({ marker: m, item: museum.getItem(m.item)! }));
+  // Exhibits the visitor can see: those of the node and those of its room visible from it.
+  const here = museum.seenFrom(node.id).map((m) => ({ marker: m, item: museum.getItem(m.item)! }));
   const facing =
     yaw === null
       ? undefined

@@ -179,6 +179,7 @@ Un README dédié explique comment brancher le serveur depuis Claude (connecteur
 - Les données sont lues par le serveur, qui les sert au site (`/api/museum`) et les utilise pour les tools MCP. Modifier le contenu = modifier les fichiers, puis redéployer.
 - Elles sont **validées automatiquement** (schéma + cohérence) au démarrage et dans la CI (`npm run check:data`) : chaque salle listée a son fichier, liens vers des positions existantes, liens retour présents, vitrines vers des inventions existantes, identifiants uniques. Les erreurs indiquent le fichier concerné.
 - Angles en degrés, `pitch` = 0 à l'horizon. Pour une position avec un vrai panorama, `yaw` se mesure sur l'image (0 = centre de l'image, positif vers la droite) : les portes et vitrines s'y calent. Pour un panorama provisoire, `yaw` = direction sur le plan (0 = haut du plan), et un lien sans `yaw` pointe vers sa cible sur le plan.
+- Une invention est exposée à une seule vitrine (`markers` d'une position), mais cette vitrine se voit souvent depuis les autres positions de la salle : `visible` liste, pour une position, les vitrines des autres positions de sa salle qu'on y aperçoit, avec leur angle sur ce panorama. Elles sont cliquables comme les siennes.
 
 Structure :
 
