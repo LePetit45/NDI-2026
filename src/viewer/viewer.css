@@ -75,6 +75,21 @@
   filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
 }
 
+/* Showcase marker under an interface element drawn over the tour (the minimap): faded out, not clickable.
+   !important: the markers plugin sets the marker's opacity inline. */
+.psv-marker.psv-marker--covered {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+.psv-marker {
+  transition: opacity 0.2s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .psv-marker {
+    transition: none;
+  }
+}
+
 /*
  * Photo Sphere Viewer's container clips with `overflow: hidden`, which still lets the browser scroll it (when an
  * element inside gets the focus): the panorama then moved up and its navbar, hidden below, showed as a grey band.

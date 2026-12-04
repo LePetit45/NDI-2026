@@ -34,6 +34,11 @@ export type TourOptions = {
    * The showcase is then framed in the centre of the uncovered area.
    */
   showcaseInset?: () => Inset;
+  /**
+   * Areas of the screen (px) drawn over the tour, such as the minimap. Showcase markers passing under them
+   * are faded out and can't be clicked, so that they don't clutter what is drawn there.
+   */
+  coveredAreas?: () => readonly DOMRect[];
 };
 
 /** Margins of the viewer covered by the interface, in px. */
@@ -121,6 +126,19 @@ export function createTour(container: HTMLElement, options: TourOptions) {
 
   const tour = viewer.getPlugin<VirtualTourPlugin>(VirtualTourPlugin);
   const markers = viewer.getPlugin<MarkersPlugin>(MarkersPlugin);
+
+  // After each frame (the markers plugin has placed its markers by then), hide those under the covered areas.
+  if (options.coveredAreas) {
+    const covered = options.coveredAreas;
+    viewer.addEventListener('render', () => {
+      const areas = covered();
+      for (const el of container.querySelectorAll<HTMLElement>('.psv-marker')) {
+        const box = el.getBoundingClientRect();
+        const under = box.width > 0 && areas.some((a) => overlaps(box, a));
+        el.classList.toggle('psv-marker--covered', under);
+      }
+    });
+  }
   const walk = createWalk(viewer);
 
   // Arrow clicks call setCurrentNode(id, null, link): route them through walkTo().
@@ -290,6 +308,11 @@ function arrowDepth(node: MuseumNode, link: Link): number {
   const closest = Math.min(180, ...node.links.filter((l) => l !== link).map((l) => angleGap(l.yaw, link.yaw)));
   if (closest >= ARROW_GAP) return 1;
   return Math.min(MAX_ARROW_DEPTH, Math.sin(rad(ARROW_GAP / 2)) / Math.sin(rad(Math.max(closest, 1) / 2)));
+}
+
+/** Whether two screen rectangles overlap. */
+function overlaps(a: DOMRect, b: DOMRect): boolean {
+  return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 }
 
 /** Default view direction when arriving at a node: its first showcase, else its first door. */

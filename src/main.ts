@@ -69,6 +69,8 @@ const tour = createTour(app.querySelector<HTMLElement>('#viewer')!, {
     sheet.open(item, museum.getRoom(node.room)!);
   },
   showcaseInset: () => sheet.inset(),
+  // Showcases passing under the minimap would show through it.
+  coveredAreas: () => [plan.minimapArea()].filter((area) => area !== undefined),
 });
 
 const remote = createRemote({ museum, tour, sheet });
