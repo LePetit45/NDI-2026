@@ -28,3 +28,12 @@ jobs:
       # check:data (museum.json schema + coherence) + typecheck + Vite build
       - run: npm run build
       - run: npm test
+
+  docker:
+    name: Docker image
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      # Same build as Portainer's: catches a broken Dockerfile before it reaches main.
+      - run: docker build --tag ndi-2026:ci .

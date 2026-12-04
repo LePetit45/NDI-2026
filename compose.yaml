@@ -1,0 +1,41 @@
+# Production stack, deployed by Portainer (GitOps) from the `main` branch.
+# Portainer builds the image from this repository on each new commit and recreates the container.
+# Every variable below can be overridden in the Portainer stack's environment variables.
+# Local test: `docker compose up --build`, then http://localhost:3000
+
+name: ndi-2026
+
+services:
+  museum:
+    build: .
+    image: ndi-2026:latest
+    restart: unless-stopped
+    ports:
+      - "${HOST_PORT:-3000}:3000"
+    environment:
+      PORT: 3000
+      PUBLIC_URL: ${PUBLIC_URL:-}
+      # 1 behind the production reverse proxy, 0 if the port is exposed directly.
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+      VISIT_TTL_MINUTES: ${VISIT_TTL_MINUTES:-120}
+      MAX_VISITS: ${MAX_VISITS:-5000}
+      MAX_VISITS_PER_IP: ${MAX_VISITS_PER_IP:-20}
+      MAX_STREAMS_PER_IP: ${MAX_STREAMS_PER_IP:-10}
+      MAX_STREAMS_PER_VISIT: ${MAX_STREAMS_PER_VISIT:-5}
+      RATE_LIMIT_SITE: ${RATE_LIMIT_SITE:-600}
+      RATE_LIMIT_API: ${RATE_LIMIT_API:-300}
+      RATE_LIMIT_MCP: ${RATE_LIMIT_MCP:-120}
+      RATE_LIMIT_NEW_VISITS: ${RATE_LIMIT_NEW_VISITS:-10}
+    # The server writes nothing to disk: visits live in memory.
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
