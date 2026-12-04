@@ -44,10 +44,13 @@ const plan = createPlan(app, {
   onSelect: (nodeId) => void tour.goTo(nodeId),
 });
 const banner = createBanner(app);
-// Share the position the visitor stands at, through plain links (no script from the networks).
+// Share the museum from the welcome screen, then the position the visitor stands at,
+// through plain links (no script from the networks).
 createShare(app, () => {
+  if (!entered) return { title: 'Partager le musée', url: `${location.origin}/`, text: `${museum.meta.title} (${museum.meta.subtitle})` };
   const node = tour.currentNode();
   return {
+    title: 'Partager cette position',
     url: `${location.origin}/#${node.id}`,
     text: `${museum.meta.title} : ${museum.getRoom(node.room)!.name} · ${node.name}`,
   };
