@@ -12,7 +12,7 @@ import '@photo-sphere-viewer/virtual-tour-plugin/index.css';
 import './viewer.css';
 
 import { angleGap } from '../data/geometry.ts';
-import type { Item, Museum, MuseumNode } from '../data/museum.ts';
+import type { Item, Link, Museum, MuseumNode } from '../data/museum.ts';
 import { isNarrowScreen, prefersReducedMotion, rad } from './motion.ts';
 import { placeholderPanorama } from './placeholder.ts';
 import { createWalk } from './walk.ts';
@@ -52,6 +52,11 @@ const JUMP_MS = 900;
 const JUMP_DISTANCE = 0.25;
 /** With reduced motion: plain cross-fade (ms). */
 const REDUCED_MS = 300;
+/** Doors closer than this (degrees) get their arrows pushed further away so that they don't overlap. */
+const ARROW_GAP = 90;
+const MAX_ARROW_DEPTH = 3;
+/** Arrows closer than this (degrees) are faded out by Photo Sphere Viewer (its default is 45°). */
+const ARROW_OVERLAP = 10;
 /** Minimum zoom when looking at a showcase (0-100). */
 const ITEM_ZOOM = 55;
 
@@ -106,6 +111,8 @@ export function createTour(container: HTMLElement, options: TourOptions) {
           const target = museum.getNode(link.nodeId)!;
           return `<strong>${escapeHtml(museum.getRoom(target.room)!.name)}</strong><br>${escapeHtml(target.name)}`;
         },
+        // Close doors get their arrows pushed further away (see arrowDepth()) instead of being faded out.
+        arrowsPosition: { linkOverlapAngle: rad(ARROW_OVERLAP) },
         // First display only: every move goes through move().
         transitionOptions: { effect: 'none', rotation: false, showLoader: true },
       }),
@@ -274,6 +281,17 @@ export function createTour(container: HTMLElement, options: TourOptions) {
   };
 }
 
+/**
+ * Distance of a door's arrow on the floor, relative to the default one. The arrows of two doors less than
+ * ARROW_GAP apart would overlap: they are pushed further away, keeping their direction, until they are as far
+ * apart as two doors ARROW_GAP apart (e.g. the two doors of the hall, 30° apart).
+ */
+function arrowDepth(node: MuseumNode, link: Link): number {
+  const closest = Math.min(180, ...node.links.filter((l) => l !== link).map((l) => angleGap(l.yaw, link.yaw)));
+  if (closest >= ARROW_GAP) return 1;
+  return Math.min(MAX_ARROW_DEPTH, Math.sin(rad(ARROW_GAP / 2)) / Math.sin(rad(Math.max(closest, 1) / 2)));
+}
+
 /** Default view direction when arriving at a node: its first showcase, else its first door. */
 function facing(node: MuseumNode): Angle {
   const target = node.markers[0] ?? node.links[0];
@@ -287,7 +305,11 @@ async function toPsvNode(museum: Museum, node: MuseumNode): Promise<VirtualTourN
     id: node.id,
     name: node.name,
     panorama: node.panorama ?? (await placeholderPanorama(museum, node)),
-    links: node.links.map((l) => ({ nodeId: l.to, position: { yaw: rad(l.yaw), pitch: rad(l.pitch) } })),
+    links: node.links.map((l) => ({
+      nodeId: l.to,
+      position: { yaw: rad(l.yaw), pitch: rad(l.pitch) },
+      linkOffset: { depth: arrowDepth(node, l) },
+    })),
     // Showcases of the node, and those of the other nodes of the room that can be seen from it.
     markers: museum.seenFrom(node.id).map((m) => {
       const item = museum.getItem(m.item)!;
