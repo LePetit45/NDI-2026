@@ -152,13 +152,15 @@
 
 @media (max-width: 720px) {
   .sheet {
+    /* Same side margins as the guide chat (chat.css), flush with the bottom of the screen. */
+    --gap: 10px;
     top: auto;
-    right: 0;
+    right: calc(var(--gap) + env(safe-area-inset-right));
     bottom: 0;
-    left: 0;
+    left: calc(var(--gap) + env(safe-area-inset-left));
     width: auto;
     max-height: 60dvh;
-    border-radius: 18px 18px 0 0;
+    border-radius: 16px 16px 0 0;
     padding-bottom: env(safe-area-inset-bottom);
     transform: translateY(100%);
   }

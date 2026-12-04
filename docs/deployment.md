@@ -35,8 +35,10 @@ Environment variables: paste the content of [`.env.example`](../.env.example) in
 | `HOST_PORT` | `3000` | Port published on the host |
 | `PUBLIC_URL` | | Public URL, shown in logs |
 | `TRUST_PROXY` | `1` | Reverse proxies in front of the container; `0` if the port is exposed directly |
+| `OPENROUTER_API_KEY` | | **Secret.** Enables the AI guide. Set a spending limit on this key in OpenRouter |
+| `OPENROUTER_MODEL` | `qwen/qwen3.8-flash` | Model of the AI guide |
 
-The other ones (limits, rate limits) are described in [`server.md`](server.md#configuration).
+The other ones (limits, rate limits, guide limits) are described in [`server.md`](server.md#configuration).
 
 ## Reverse proxy
 

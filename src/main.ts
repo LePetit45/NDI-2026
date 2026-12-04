@@ -3,6 +3,7 @@ import { museum } from './data/index.ts';
 import { createRemote } from './live/remote.ts';
 import { createLiveVisit } from './live/visit.ts';
 import { createBanner } from './ui/banner.ts';
+import { createChat } from './ui/chat.ts';
 import { createPlan } from './ui/plan.ts';
 import { createRoute } from './ui/route.ts';
 import { createSheet } from './ui/sheet.ts';
@@ -11,7 +12,7 @@ import { showWelcome } from './ui/welcome.ts';
 import { createTour } from './viewer/tour.ts';
 
 // Entry point: the 360° tour fed by the museum data, with the welcome screen, the room announcements,
-// the exhibit sheet, the plan and the live visit (visit code, orders from an AI).
+// the exhibit sheet, the plan, the live visit (visit code, orders from an AI) and the AI guide.
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
 app.innerHTML = `<div class="stage"><div id="viewer" class="viewer"></div></div>`;
@@ -31,6 +32,9 @@ const live = createLiveVisit({
   onCode: visitCode.setCode,
   onStatus: visitCode.setStatus,
 });
+
+// AI guide (spec § 5.3): bound to this visit, its orders arrive through the live visit like any AI's.
+createChat(app, { code: () => live.code() });
 
 const sheet = createSheet(app, { onChange: () => live.report() });
 const plan = createPlan(app, {

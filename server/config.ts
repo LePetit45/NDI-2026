@@ -23,6 +23,14 @@ const EnvSchema = z.object({
   RATE_LIMIT_MCP: int(120),
   /** New visits per minute and per IP. */
   RATE_LIMIT_NEW_VISITS: int(10),
+  /** AI guide (spec § 5.3). Without a key the guide is disabled and its button hidden. */
+  OPENROUTER_API_KEY: z.string().trim().min(1).optional(),
+  OPENROUTER_MODEL: z.string().trim().min(1).default('qwen/qwen3.8-flash'),
+  /** Longest answer of the guide, in tokens (each model call). */
+  GUIDE_MAX_TOKENS: int(1000),
+  /** Messages to the guide per minute, per IP and per visit. */
+  RATE_LIMIT_GUIDE: int(10),
+  RATE_LIMIT_GUIDE_VISIT: int(6),
 });
 
 export type Config = {
@@ -32,7 +40,9 @@ export type Config = {
   trustProxy: number;
   visits: { ttlMs: number; maxVisits: number; maxVisitsPerIp: number; maxStreamsPerVisit: number };
   maxStreamsPerIp: number;
-  rateLimits: { site: number; api: number; mcp: number; newVisits: number };
+  rateLimits: { site: number; api: number; mcp: number; newVisits: number; guide: number; guideVisit: number };
+  /** AI guide; `apiKey` undefined: disabled. */
+  guide: { apiKey: string | undefined; model: string; maxTokens: number };
   /** Maximum size of a JSON request body. */
   bodyLimit: string;
 };
@@ -58,7 +68,15 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       maxStreamsPerVisit: e.MAX_STREAMS_PER_VISIT,
     },
     maxStreamsPerIp: e.MAX_STREAMS_PER_IP,
-    rateLimits: { site: e.RATE_LIMIT_SITE, api: e.RATE_LIMIT_API, mcp: e.RATE_LIMIT_MCP, newVisits: e.RATE_LIMIT_NEW_VISITS },
+    rateLimits: {
+      site: e.RATE_LIMIT_SITE,
+      api: e.RATE_LIMIT_API,
+      mcp: e.RATE_LIMIT_MCP,
+      newVisits: e.RATE_LIMIT_NEW_VISITS,
+      guide: e.RATE_LIMIT_GUIDE,
+      guideVisit: e.RATE_LIMIT_GUIDE_VISIT,
+    },
+    guide: { apiKey: e.OPENROUTER_API_KEY, model: e.OPENROUTER_MODEL, maxTokens: e.GUIDE_MAX_TOKENS },
     bodyLimit: '32kb',
   };
 }

@@ -8,13 +8,19 @@ import { z } from 'zod';
 import { apiRouter, tooManyRequests } from './api.ts';
 import type { Config } from './config.ts';
 import { ServiceError } from './errors.ts';
+import { guideRouter, type GuideOptions } from './guide.ts';
 import { mcpRouter } from './mcp.ts';
 import type { Context } from './tour.ts';
 
-export type AppOptions = Pick<Config, 'trustProxy' | 'maxStreamsPerIp' | 'rateLimits' | 'bodyLimit'> & {
+export type AppOptions = Pick<Config, 'trustProxy' | 'maxStreamsPerIp' | 'bodyLimit'> & {
+  rateLimits: Pick<Config['rateLimits'], 'site' | 'api' | 'mcp' | 'newVisits'>;
   /** Built site (Vite's dist/). Not served if it does not exist (development: Vite serves the site). */
   siteDir?: URL;
+  /** AI guide. Disabled when absent. */
+  guide?: GuideOptions;
 };
+
+const NO_GUIDE: GuideOptions = { model: null, tools: null, maxTokens: 0, rateLimits: { perIp: 1, perVisit: 1 } };
 
 export function createApp(ctx: Context, options: AppOptions): express.Express {
   const app = express();
@@ -31,6 +37,7 @@ export function createApp(ctx: Context, options: AppOptions): express.Express {
     '/api',
     limit(options.rateLimits.api),
     json,
+    guideRouter(ctx, options.guide ?? NO_GUIDE),
     apiRouter(ctx, { maxStreamsPerIp: options.maxStreamsPerIp, newVisitsPerMinute: options.rateLimits.newVisits }),
   );
   app.use('/api', (_req, res) => {

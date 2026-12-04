@@ -32,9 +32,9 @@ Run `npm run build` and `npm test` before opening a PR.
 | Content | `src/data/museum.json`, `src/data/rooms/<id>.json`, `public/panoramas/`, `public/images/` | Single source of truth. `museum.json`: metadata and room order. One file per room: the room, its positions and the items exhibited in it |
 | Data | `src/data/` | Types, loading and validation of the content |
 | Viewer | `src/viewer/` | 360° tour (Photo Sphere Viewer), transitions |
-| UI | `src/ui/` | Panels, plan, navigation, visit code, chat |
+| UI | `src/ui/` | Panels, plan, navigation, visit code, guide chat |
 | Live visit | `src/live/` | Browser side of the live visit: visit code, SSE channel, view reports, AI orders carried out on screen |
-| Server | `server/` | Serves the site, API, realtime events (SSE), MCP endpoint, AI guide *(planned)*. See [`docs/server.md`](docs/server.md) and [`docs/mcp.md`](docs/mcp.md) |
+| Server | `server/` | Serves the site, API, realtime events (SSE), MCP endpoint, AI guide. See [`docs/server.md`](docs/server.md), [`docs/mcp.md`](docs/mcp.md) and [`docs/guide.md`](docs/guide.md) |
 
 Rules: content is read only through the data layer. The MCP tools and the AI guide share the same server functions. Rooms, positions and exhibits are never hardcoded.
 

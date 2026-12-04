@@ -19,3 +19,10 @@ test('an empty variable counts as not set', () => {
 test('an invalid variable is rejected', () => {
   assert.throws(() => loadConfig({ PUBLIC_URL: 'not a url' }), /PUBLIC_URL/);
 });
+
+test('the guide is disabled without an OpenRouter key', () => {
+  assert.equal(loadConfig({}).guide.apiKey, undefined);
+  assert.equal(loadConfig({ OPENROUTER_API_KEY: '' }).guide.apiKey, undefined);
+  const config = loadConfig({ OPENROUTER_API_KEY: 'test-key', OPENROUTER_MODEL: 'some/model' });
+  assert.deepEqual(config.guide, { apiKey: 'test-key', model: 'some/model', maxTokens: 1000 });
+});
