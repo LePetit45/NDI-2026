@@ -1,7 +1,7 @@
 // The server loads the real museum data from disk, and every room and exhibit is reachable through the tools.
 
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vitest';
 import { getExhibit, listRooms, searchExhibits, SEARCH_LIMIT } from './catalog.ts';
 import { loadMuseum } from './museum.ts';
 

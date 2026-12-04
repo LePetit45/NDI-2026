@@ -118,7 +118,7 @@ export function createSheet(parent: HTMLElement, { onChange }: SheetOptions = {}
   /** Part of the parent (px) the sheet covers when open: its right side on desktop, its bottom on mobile. */
   function inset() {
     // Layout sizes and offsets, unaffected by the slide-in transform.
-    const margin = (side: 'right' | 'bottom') => parseFloat(getComputedStyle(el)[side]) || 0;
+    const margin = (side: 'right' | 'bottom') => Number.parseFloat(getComputedStyle(el)[side]) || 0;
     return isNarrowScreen()
       ? { right: 0, bottom: el.offsetHeight + margin('bottom') }
       : { right: el.offsetWidth + margin('right'), bottom: 0 };

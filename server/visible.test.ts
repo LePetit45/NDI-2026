@@ -1,7 +1,7 @@
 // Showcases seen from another node of their room (`visible`): data checks and lookups.
 
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vitest';
 import { createMuseum, MuseumDataError } from '../src/data/museum.ts';
 
 const item = (id: string) => ({

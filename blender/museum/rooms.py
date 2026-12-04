@@ -49,7 +49,7 @@ class RoomBuilder:
         self.museum = museum
         self.col = _collection(f'salle_{room.id}', parent)
         self.S = room.spring
-        self.R = room.radius
+        self.radius = room.radius
         self.builders = {}              # material -> MeshBuilder
         self.obstacles = []             # (x, y, radius) on the floor
         self.plinths = []               # (x, y, top_z) spot targets
@@ -95,7 +95,7 @@ class RoomBuilder:
         return min(xs) + margin, max(xs) - margin
 
     def ceiling_z(self, x, y):
-        r, S, R = self.r, self.S, self.R
+        r, S, R = self.r, self.S, self.radius
         hs = []
         if r.vault == 'barrel-x':
             d = y - r.center_cross
@@ -161,7 +161,7 @@ class RoomBuilder:
 
     # ----------------------------------------------------------------- shell
     def shell(self):
-        r, S, R = self.r, self.S, self.R
+        r, S, R = self.r, self.S, self.radius
         cutters = _collection(f'decoupes_{r.id}', self.col)
         cutters.hide_render = True
         stone = self.mat('stone')
@@ -310,7 +310,7 @@ class RoomBuilder:
                 f.box(grille, c - 0.5, c + 0.5, 0.47, 0.485, 0.10, 0.28)
 
     def transverse_ribs(self):
-        r, S, R = self.r, self.S, self.R
+        r, S, R = self.r, self.S, self.radius
         if r.vault != 'barrel-x':
             return
         mb = self.mb(self.mat('dressed'))
@@ -352,7 +352,7 @@ class RoomBuilder:
             lun = self.lunette(w)
             if lun:
                 uc, sx = lun
-                f.arch(dressed, uc, S, self.R - 0.26, self.R + 0.02, 0, 0.16, 64, sx=sx)
+                f.arch(dressed, uc, S, self.radius - 0.26, self.radius + 0.02, 0, 0.16, 64, sx=sx)
             for u in self.niches[w]:
                 hw = NICHE_W / 2
                 f.box(dressed, u - hw - 0.22, u + hw + 0.22, 0, 0.1, 0, NICHE_SILL)

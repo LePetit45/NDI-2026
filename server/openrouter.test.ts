@@ -1,7 +1,7 @@
 // OpenRouter client: request shape and parsing of the streamed answer (text pieces and tool calls).
 
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vitest';
 import { ModelError, openRouterModel, type ChatEvent } from './openrouter.ts';
 
 /** A fetch that answers with these SSE lines, sent in small pieces, and records the request. */

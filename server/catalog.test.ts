@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vitest';
 import { getExhibit, listRooms, searchExhibits } from './catalog.ts';
 import { ServiceError } from './errors.ts';
 import { testMuseum } from './test-fixture.ts';
