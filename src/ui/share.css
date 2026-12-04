@@ -150,6 +150,11 @@
     0 0 2px rgba(0, 0, 0, 0.7),
     0 1px 4px rgba(0, 0, 0, 0.5);
 }
+/* On the welcome screen the share button stays reachable, to share the museum itself. */
+:has(> .welcome) > .share {
+  z-index: 110;
+}
+
 /* The welcome screen has its own legal links. */
 :has(> .welcome) > .legal-links {
   visibility: hidden;
