@@ -184,6 +184,29 @@
               ],
               "additionalProperties": false
             }
+          },
+          "slotMachine": {
+            "description": "Direction of a slot machine seen from this node: a point on it opens the game that sends the visitor to a room drawn at random.",
+            "type": "object",
+            "properties": {
+              "yaw": {
+                "type": "number",
+                "minimum": -180,
+                "maximum": 180,
+                "description": "Horizontal angle in degrees, positive = clockwise. On a real panorama: 0 = centre of the image. On a placeholder: direction on the plan, 0 = top of the plan."
+              },
+              "pitch": {
+                "type": "number",
+                "minimum": -90,
+                "maximum": 90,
+                "description": "Vertical angle in degrees: 0 = horizon, positive = up."
+              }
+            },
+            "required": [
+              "yaw",
+              "pitch"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [

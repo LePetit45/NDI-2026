@@ -30,6 +30,8 @@ export type TourOptions = {
   onNodeChanged?: (node: MuseumNode, previous: MuseumNode | undefined) => void;
   /** The visitor clicked a showcase. Called before the view turns to it. */
   onItemSelected?: (item: Item, node: MuseumNode) => void;
+  /** The visitor clicked the point on a slot machine (node `slotMachine`). */
+  onSlotMachine?: (node: MuseumNode) => void;
   /**
    * Part of the viewer (px) covered by the interface while a showcase is looked at, such as the exhibit sheet.
    * The showcase is then framed in the centre of the uncovered area.
@@ -155,6 +157,11 @@ export function createTour(container: HTMLElement, options: TourOptions) {
   });
 
   markers.addEventListener('select-marker', ({ marker }) => {
+    if (marker.data?.slotMachine) {
+      markers.hideMarkerTooltip(marker.id);
+      options.onSlotMachine?.(currentNode());
+      return;
+    }
     const item = museum.getItem(marker.data.itemId as string);
     if (!item) return;
     markers.hideMarkerTooltip(marker.id);
@@ -348,9 +355,25 @@ async function toPsvNode(museum: Museum, node: MuseumNode): Promise<VirtualTourN
         tooltip: { content: escapeHtml(item.title), position: 'top center' },
         data: { itemId: m.item },
       };
-    })],
+    }), ...slotMachineMarker(node)],
     data: node,
   };
+}
+
+/** Point on the slot machine seen from a node, if any. */
+function slotMachineMarker(node: MuseumNode) {
+  if (!node.slotMachine) return [];
+  const { yaw, pitch } = node.slotMachine;
+  return [
+    {
+      id: `${node.id}::slot-machine`,
+      position: { yaw: rad(yaw), pitch: rad(pitch) },
+      html: `<span class="hotspot hotspot--slot" style="--c:#c0141c"><span class="hotspot__dot"></span><span class="hotspot__year">Jouer</span></span>`,
+      anchor: 'center center',
+      tooltip: { content: 'Machine à sous : une salle au hasard', position: 'top center' },
+      data: { slotMachine: true },
+    },
+  ];
 }
 
 function escapeHtml(text: string): string {

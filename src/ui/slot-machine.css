@@ -1,0 +1,313 @@
+/* Slot machine of the hall, in the museum's look: paper panel, ink, Georgia titles,
+   reels framed like the pictures hung in the rooms (dark frame, white mat). */
+
+.slot {
+  --ink: #2b2823;
+  --muted: #6b655c;
+  --paper: #fbfaf7;
+  --stone: #e9e3d6;
+  --mat: #f7f4ee;
+  --accent: #b8ad96;
+  --ball: #b3141b;
+  /* Three reels, the lever and the margins always fit across the screen. */
+  --symbol: clamp(64px, calc((100vw - 156px) / 3), 124px);
+  width: min(540px, calc(100% - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  padding: 26px 26px 22px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.28);
+  font-family: system-ui, sans-serif;
+  overflow: auto;
+}
+.slot::backdrop {
+  background: rgba(20, 18, 15, 0.42);
+  backdrop-filter: blur(4px);
+}
+.slot[open] {
+  animation: slot-in 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes slot-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.slot__close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--ink);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+}
+.slot__close path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.slot__close:hover {
+  background: #fff;
+}
+
+.slot__head {
+  margin-bottom: 18px;
+  text-align: center;
+}
+.slot__kicker {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.slot__title {
+  margin: 0;
+  font: 600 clamp(26px, 5vw, 34px) / 1.1 Georgia, 'Times New Roman', serif;
+}
+
+.slot__machine {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+/* Cabinet: pale limestone, like the walls of the museum. */
+.slot__cabinet {
+  padding: 16px 16px 18px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #f1ece2, var(--stone));
+  box-shadow:
+    inset 0 0 0 1px rgba(43, 40, 35, 0.08),
+    0 2px 10px rgba(0, 0, 0, 0.1);
+  text-align: center;
+}
+
+/* Three reels, each one a framed picture (same frame and mat as the pictures in the panoramas). */
+.slot__window {
+  display: flex;
+  gap: 10px;
+}
+.slot__reel {
+  position: relative;
+  width: var(--symbol);
+  height: var(--symbol);
+  border: 3px solid var(--ink);
+  outline: 5px solid var(--mat);
+  outline-offset: -8px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--mat);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+/* Curved drum: shaded top and bottom edges. */
+.slot__reel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(43, 40, 35, 0.35), transparent 20%, transparent 80%, rgba(43, 40, 35, 0.35));
+}
+.slot__strip {
+  will-change: transform;
+}
+.slot__symbol {
+  --c: var(--ink);
+  display: flex;
+  align-items: flex-end;
+  width: calc(var(--symbol) - 6px);
+  height: calc(var(--symbol) - 6px);
+  background: color-mix(in srgb, var(--c) 30%, var(--mat)) center / cover no-repeat;
+}
+.slot__symbol-name {
+  width: 100%;
+  padding: 4px 4px 5px;
+  background: color-mix(in srgb, var(--c) 88%, #000);
+  color: #fff;
+  font: 600 13px/1.2 Georgia, 'Times New Roman', serif;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.slot--won .slot__reel {
+  animation: slot-flash 0.6s ease-in-out 3;
+}
+@keyframes slot-flash {
+  50% {
+    box-shadow: 0 0 0 3px var(--paper), 0 0 0 6px var(--ink);
+  }
+}
+
+.slot__status {
+  min-height: 1.5em;
+  margin: 16px 0 12px;
+  font: italic 400 18px/1.4 Georgia, 'Times New Roman', serif;
+  color: var(--ink);
+}
+.slot__count {
+  display: inline-grid;
+  place-items: center;
+  width: 1.7em;
+  height: 1.7em;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  font: 600 15px/1 system-ui, sans-serif;
+  font-style: normal;
+  vertical-align: middle;
+  animation: slot-tick 1s ease-out infinite;
+}
+@keyframes slot-tick {
+  from {
+    transform: scale(1.3);
+  }
+}
+
+/* Same button as "Entrer" on the welcome screen. */
+.slot__spin {
+  padding: 13px 34px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 600 16px/1 system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+.slot__spin:hover:not(:disabled) {
+  background: #000;
+  transform: translateY(-1px);
+}
+.slot__spin:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* Lever: a rod pivoting at mid-height on the side of the cabinet; slot-machine.ts places the rod and the ball. */
+.slot__lever {
+  position: relative;
+  flex: none;
+  width: 46px;
+  height: 200px;
+}
+.slot__lever-rod {
+  position: absolute;
+  left: 50%;
+  width: 8px;
+  margin-left: -4px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #5a554d, #b9b2a5 45%, #6b655c);
+}
+.slot__lever-pivot {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 26px;
+  height: 34px;
+  margin-top: -17px;
+  border-radius: 0 10px 10px 0;
+  background: linear-gradient(180deg, #4a453e, var(--ink));
+}
+.slot__lever-knob {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 36px;
+  height: 36px;
+  margin-left: -18px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #e0565b, var(--ball) 55%, #5c0306);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+  cursor: grab;
+  touch-action: none;
+  transform-origin: center;
+}
+.slot__lever-knob:active {
+  cursor: grabbing;
+}
+.slot__lever-knob:disabled {
+  cursor: default;
+}
+
+.slot__close:focus-visible,
+.slot__spin:focus-visible,
+.slot__lever-knob:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+
+@media (max-width: 520px) {
+  .slot {
+    --symbol: clamp(56px, calc((100vw - 132px) / 3), 124px);
+    width: calc(100% - 20px);
+    padding: 20px 14px 16px;
+  }
+  .slot__head {
+    margin-bottom: 14px;
+    padding: 0 34px;
+  }
+  .slot__kicker {
+    font-size: 11px;
+  }
+  .slot__title {
+    font-size: 24px;
+  }
+  .slot__cabinet {
+    padding: 12px 10px 14px;
+  }
+  .slot__window {
+    gap: 6px;
+  }
+  .slot__symbol-name {
+    padding-inline: 2px;
+    font-size: clamp(9px, calc(var(--symbol) * 0.15), 12px);
+  }
+  .slot__status {
+    margin: 12px 0 10px;
+    font-size: 16px;
+  }
+  .slot__lever {
+    width: 38px;
+    height: 160px;
+  }
+  .slot__lever-pivot {
+    width: 20px;
+    height: 28px;
+    margin-top: -14px;
+  }
+  .slot__lever-knob {
+    width: 32px;
+    height: 32px;
+    margin-left: -16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slot[open],
+  .slot--won .slot__reel,
+  .slot__count {
+    animation: none;
+  }
+}
