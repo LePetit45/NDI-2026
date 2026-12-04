@@ -6,6 +6,7 @@ Production runs as a single container (built site + API + MCP on one port), depl
 |---|---|
 | [`Dockerfile`](../Dockerfile) | Multi-stage image: `npm run build` (data check, typecheck, site bundle), then a runtime with production dependencies only, running as `node` |
 | [`compose.yaml`](../compose.yaml) | The stack Portainer deploys: build, port, environment, hardening, log rotation |
+| [`.env.example`](../.env.example) | Every variable of the stack with its default value |
 | [`.dockerignore`](../.dockerignore) | Keeps `node_modules`, `dist`, `.git`, docs and local secrets out of the build context |
 
 ## GitOps flow
@@ -27,15 +28,15 @@ CI builds the image on every PR, so a broken `Dockerfile` never reaches `main`.
 | Compose path | `compose.yaml` |
 | GitOps updates | On, polling (e.g. every 5 min) or webhook |
 
-Set the environment variables of the stack in Portainer, never in the repo. All are optional:
+Environment variables: paste the content of [`.env.example`](../.env.example) in the stack's environment variables (*Advanced mode*) and adjust the values. They live in Portainer, never in the repo. All are optional; `compose.yaml` falls back to the same defaults. The main ones:
 
-| Variable | Default in `compose.yaml` | Role |
+| Variable | Default | Role |
 |---|---|---|
 | `HOST_PORT` | `3000` | Port published on the host |
 | `PUBLIC_URL` | | Public URL, shown in logs |
 | `TRUST_PROXY` | `1` | Reverse proxies in front of the container; `0` if the port is exposed directly |
 
-The other server variables (limits, rate limits) are listed in [`server.md`](server.md#configuration) and can be overridden the same way.
+The other ones (limits, rate limits) are described in [`server.md`](server.md#configuration).
 
 ## Reverse proxy
 
@@ -52,7 +53,9 @@ The proxy in front of the container must:
 ## Locally
 
 ```bash
-docker compose up --build    # http://localhost:3000
-HOST_PORT=3099 docker compose up --build   # if port 3000 is taken
+cp .env.example .env         # optional: docker compose reads .env on its own
+docker compose up --build    # http://localhost:3000 (HOST_PORT in .env if 3000 is taken)
 docker compose down
 ```
+
+For a local run without a proxy, set `TRUST_PROXY=0` in `.env`.

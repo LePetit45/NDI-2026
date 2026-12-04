@@ -1,6 +1,6 @@
 # Production stack, deployed by Portainer (GitOps) from the `main` branch.
 # Portainer builds the image from this repository on each new commit and recreates the container.
-# Every variable below can be overridden in the Portainer stack's environment variables.
+# Variables and their defaults: .env.example. Set them in the Portainer stack (or in .env locally).
 # Local test: `docker compose up --build`, then http://localhost:3000
 
 name: ndi-2026
