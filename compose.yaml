@@ -9,6 +9,9 @@ services:
   museum:
     build: .
     image: ndi-2026:latest
+    # Always build from the repository: the image is never on a registry. Without this, a redeployment
+    # finds ndi-2026:latest already on the host and tries to pull it from Docker Hub ("pull access denied").
+    pull_policy: build
     restart: unless-stopped
     ports:
       - "${HOST_PORT:-3000}:3000"

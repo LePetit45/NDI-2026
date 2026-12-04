@@ -17,6 +17,8 @@ Production runs as a single container (built site + API + MCP on one port), depl
 
 CI builds the image on every PR, so a broken `Dockerfile` never reaches `main`.
 
+`compose.yaml` sets `pull_policy: build`: the image `ndi-2026:latest` exists only on the host, so it is rebuilt on every deployment and never looked for on a registry. Without it, once the image exists, a redeployment tries to pull it from Docker Hub and fails with "pull access denied". Leave Portainer's *Re-pull image* option off: there is nothing to pull.
+
 ## Portainer stack
 
 *Stacks → Add stack → Repository*:
