@@ -10,7 +10,7 @@ Blender 4.5 LTS or 5.x, Cycles (GPU detected automatically: OptiX, CUDA, HIP…)
 
 ```bash
 # Build only, and save a .blend to open in Blender
-blender -b --factory-startup --python blender/build_museum.py -- --save blender/out/musee.blend
+blender -b --factory-startup --python blender/build_museum.py -- --save
 
 # Quick look: 16:9 previews of two rooms
 blender -b --factory-startup --python blender/build_museum.py -- --render preview --only hall,ville --res 960 --samples 48
@@ -21,9 +21,9 @@ blender -b --factory-startup --python blender/build_museum.py -- --render pano -
 
 `--only` takes room ids or node ids. On WSL with Blender installed on Windows,
 call `blender.exe` and convert paths with `wslpath -w`. Renders go to
-`blender/out/` (git-ignored). `--out` and `--save` must point inside the
-repository, and room ids are checked against the data id pattern before they
-become file names. Copy the chosen panoramas to
+`blender/out/` (git-ignored); `--save` writes `blender/out/musee.blend`. No path
+is read from the command line, and data ids are checked against the id pattern
+before they become file names. Copy the chosen panoramas to
 `public/panoramas/<node-id>.webp` and set `panorama` on the node.
 
 ## Layout comes from the museum data

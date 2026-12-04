@@ -9,8 +9,9 @@ Options (after `--`):
     --only id1,id2                   restrict to these room ids or node ids
     --res 4096                       panorama width (height = width / 2)
     --samples 256                    Cycles samples
-    --out DIR                        output folder (default: blender/out)
-    --save FILE.blend                save the generated scene
+    --save                           also save the scene as blender/out/musee.blend
+
+Every output goes to blender/out/ (no path is taken from the command line).
 
 Panoramas are equirectangular 2:1 WebP named after the museum.json node id.
 Image centre = top of the plan (yaw 0), yaw grows to the right.
@@ -25,10 +26,12 @@ import sys
 import bpy
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+OUT_DIR = os.path.join(HERE, 'out')
+BLEND_FILE = os.path.join(OUT_DIR, 'musee.blend')
 sys.path.insert(0, HERE)
 
 from museum.layout import build_layout  # noqa: E402
-from museum.paths import contained  # noqa: E402
+from museum.paths import data_file  # noqa: E402
 from museum.materials import make_materials  # noqa: E402
 from museum.rooms import RoomBuilder  # noqa: E402
 from museum.themes import make_themes  # noqa: E402
@@ -41,18 +44,8 @@ def parse_args():
     p.add_argument('--only', default='')
     p.add_argument('--res', type=int, default=4096)
     p.add_argument('--samples', type=int, default=256)
-    p.add_argument('--out', default=os.path.join(HERE, 'out'))
-    p.add_argument('--save', default='')
+    p.add_argument('--save', action='store_true')
     args = p.parse_args(argv)
-    # Outputs must stay inside the repository (blender/out by default).
-    try:
-        args.out = contained(args.out)
-        if args.save:
-            if not args.save.endswith('.blend'):
-                raise ValueError('--save expects a .blend file')
-            args.save = contained(args.save)
-    except ValueError as e:
-        p.error(str(e))
     return args
 
 
@@ -203,7 +196,7 @@ def door_report(rooms, path):
 
 
 def render(scene, rooms, args):
-    os.makedirs(args.out, exist_ok=True)
+    os.makedirs(OUT_DIR, exist_ok=True)
     only = {s for s in args.only.split(',') if s}
 
     def wanted(room_id, node_id=None):
@@ -225,7 +218,7 @@ def render(scene, rooms, args):
         scene.camera = bpy.data.objects[cam_name]
         scene.render.resolution_x, scene.render.resolution_y = w, h
         scene.render.resolution_percentage = 100
-        scene.render.filepath = os.path.join(args.out, f'{file_id}.webp')
+        scene.render.filepath = data_file(OUT_DIR, file_id, '.webp')
         print(f'[museum] rendering {file_id} ({w}x{h})', flush=True)
         bpy.ops.render.render(write_still=True)
 
@@ -236,12 +229,11 @@ def main():
     setup_world(scene)
     setup_render(scene, args)
     rooms = build(scene)
-    os.makedirs(args.out, exist_ok=True)
-    door_report(rooms, os.path.join(args.out, 'door-yaws.json'))
+    os.makedirs(OUT_DIR, exist_ok=True)
+    door_report(rooms, os.path.join(OUT_DIR, 'door-yaws.json'))
     if args.save:
-        os.makedirs(os.path.dirname(args.save), exist_ok=True)
-        bpy.ops.wm.save_as_mainfile(filepath=args.save)
-        print(f'[museum] saved {args.save}')
+        bpy.ops.wm.save_as_mainfile(filepath=BLEND_FILE)
+        print(f'[museum] saved {BLEND_FILE}')
     if args.render != 'none':
         render(scene, rooms, args)
 
