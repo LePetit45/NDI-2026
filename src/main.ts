@@ -4,7 +4,6 @@ import { createRemote } from './live/remote.ts';
 import { createLiveVisit } from './live/visit.ts';
 import { createBanner } from './ui/banner.ts';
 import { createChat } from './ui/chat.ts';
-import { createMenu } from './ui/menu.ts';
 import { createPlan } from './ui/plan.ts';
 import { createRoute } from './ui/route.ts';
 import { createSheet } from './ui/sheet.ts';
@@ -13,7 +12,7 @@ import { showWelcome } from './ui/welcome.ts';
 import { createTour } from './viewer/tour.ts';
 
 // Entry point: the 360° tour fed by the museum data, with the welcome screen, the room announcements,
-// the exhibit sheet, the plan, the room menu, the live visit (visit code, orders from an AI) and the AI guide.
+// the exhibit sheet, the plan, the live visit (visit code, orders from an AI) and the AI guide.
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
 app.innerHTML = `<div class="stage"><div id="viewer" class="viewer"></div></div>`;
@@ -45,11 +44,6 @@ const plan = createPlan(app, {
   museum,
   onSelect: (nodeId) => void tour.goTo(nodeId),
 });
-const menu = createMenu(app, {
-  museum,
-  onRoom: (roomId) => void tour.goTo(museum.getRoom(roomId)!.entryNode),
-  onPlan: () => plan.open(),
-});
 const banner = createBanner(app);
 const route = createRoute(museum);
 
@@ -64,7 +58,6 @@ const tour = createTour(app.querySelector<HTMLElement>('#viewer')!, {
   onNodeChanged(node, previous) {
     sheet.close();
     plan.setCurrent(node.id);
-    menu.setCurrentRoom(node.room);
     live.report();
     // Behind the welcome screen the URL stays bare, so that reloading the page shows it again.
     if (!entered) return;
