@@ -13,3 +13,27 @@ export function angleGap(a: number, b: number): number {
   const d = Math.abs(a - b) % 360;
   return d > 180 ? 360 - d : d;
 }
+
+/**
+ * Where two rays drawn on the plan meet: from `a` towards `yawA` and from `b` towards `yawB`.
+ * Returns the distance from each origin to the meeting point, in plan units,
+ * or null if the rays are (nearly) parallel or meet behind one of the origins.
+ */
+export function intersectBearings(
+  a: PlanPoint,
+  yawA: number,
+  b: PlanPoint,
+  yawB: number,
+): { fromA: number; fromB: number } | null {
+  const dir = (yaw: number) => ({ x: Math.sin((yaw * Math.PI) / 180), y: -Math.cos((yaw * Math.PI) / 180) });
+  const u = dir(yawA);
+  const v = dir(yawB);
+  // a + s·u = b + t·v, solved with 2D cross products.
+  const cross = u.x * v.y - u.y * v.x;
+  if (Math.abs(cross) < Math.sin((2 * Math.PI) / 180)) return null;
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const fromA = (dx * v.y - dy * v.x) / cross;
+  const fromB = (dx * u.y - dy * u.x) / cross;
+  return fromA > 0 && fromB > 0 ? { fromA, fromB } : null;
+}

@@ -238,11 +238,11 @@
           },
           "image": {
             "default": null,
-            "description": "Picture of the sheet in public/images/. null = not made yet.",
+            "description": "Picture of the item, in public/images/<room-id>/: shown on its sheet and hung above its showcase in the panorama. null = not made yet.",
             "anyOf": [
               {
                 "type": "string",
-                "pattern": "^\\/images\\/[a-z0-9-]+\\.(webp|jpg|png)$"
+                "pattern": "^\\/images\\/(?:[a-z0-9-]+\\/)?[a-z0-9-]+\\.(webp|jpg|png)$"
               },
               {
                 "type": "null"

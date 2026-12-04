@@ -14,6 +14,7 @@ import './viewer.css';
 import { angleGap } from '../data/geometry.ts';
 import type { Item, Link, Museum, MuseumNode } from '../data/museum.ts';
 import { isNarrowScreen, prefersReducedMotion, rad } from './motion.ts';
+import { pictureMarkers } from './pictures.ts';
 import { placeholderPanorama } from './placeholder.ts';
 import { createWalk } from './walk.ts';
 
@@ -158,7 +159,8 @@ export function createTour(container: HTMLElement, options: TourOptions) {
     if (!item) return;
     markers.hideMarkerTooltip(marker.id);
     options.onItemSelected?.(item, currentNode());
-    lookAtShowcase(marker.config.position as { yaw: number; pitch: number });
+    // A picture hung above a showcase frames the showcase itself.
+    lookAtShowcase((marker.data.showcase ?? marker.config.position) as { yaw: number; pitch: number });
   });
 
   function currentNode(): MuseumNode {
@@ -324,6 +326,7 @@ function facing(node: MuseumNode): Angle {
 /** Museum node → Photo Sphere Viewer node. */
 async function toPsvNode(museum: Museum, node: MuseumNode): Promise<VirtualTourNode> {
   const room = museum.getRoom(node.room)!;
+  const pictures = await pictureMarkers(museum, node);
   return {
     id: node.id,
     name: node.name,
@@ -333,8 +336,9 @@ async function toPsvNode(museum: Museum, node: MuseumNode): Promise<VirtualTourN
       position: { yaw: rad(l.yaw), pitch: rad(l.pitch) },
       linkOffset: { depth: arrowDepth(node, l) },
     })),
-    // Showcases of the node, and those of the other nodes of the room that can be seen from it.
-    markers: museum.seenFrom(node.id).map((m) => {
+    // Showcases of the node, and those of the other nodes of the room that can be seen from it,
+    // with the pictures hung above them.
+    markers: [...pictures, ...museum.seenFrom(node.id).map((m) => {
       const item = museum.getItem(m.item)!;
       return {
         id: `${node.id}::${m.item}`,
@@ -344,7 +348,7 @@ async function toPsvNode(museum: Museum, node: MuseumNode): Promise<VirtualTourN
         tooltip: { content: escapeHtml(item.title), position: 'top center' },
         data: { itemId: m.item },
       };
-    }),
+    })],
     data: node,
   };
 }

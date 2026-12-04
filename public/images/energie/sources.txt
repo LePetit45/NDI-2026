@@ -1,0 +1,4 @@
+essor-photovoltaique : Centrale solaire photovoltaïque au sol. Source : Wirestock / Getty Images
+electricite-sans-fil : générer par gemini google
+reacteur-fusion-france :Architecture tokamak du projet ITER (Cadarache). Source : ITER / What is a tokamak?
+batteries-lithium-ion : Cellules lithium-ion et symbole du lithium (Li). Source : Kadant DCF - Kadant Inc.

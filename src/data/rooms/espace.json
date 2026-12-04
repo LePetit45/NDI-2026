@@ -47,7 +47,7 @@
       "authors": "NASA",
       "summary": "Lancé en mars 2009, Kepler fixe une même région du ciel et guette les minuscules baisses de lumière des étoiles quand une planète passe devant elles. Il révèle que les planètes sont partout dans notre galaxie.",
       "anecdote": "Il surveillait environ 150 000 étoiles à la fois et a confirmé plus de 2 600 exoplanètes avant de s'éteindre, à court de carburant, en 2018.",
-      "image": null
+      "image": "/images/espace/telescope-kepler.webp"
     },
     {
       "id": "spacex-reutilisable",
@@ -57,7 +57,7 @@
       "authors": "SpaceX (fondée par Elon Musk en 2002)",
       "summary": "En 2012, SpaceX devient la première entreprise privée à envoyer un vaisseau s'amarrer à la Station spatiale internationale. Le 21 décembre 2015, le premier étage d'une fusée Falcon 9 revient se poser à la verticale après un lancement en orbite : la réutilisation fait chuter le coût de l'accès à l'espace.",
       "anecdote": "Les trois premiers lancements de sa fusée Falcon 1 ont échoué ; le quatrième, en 2008, a sauvé l'entreprise.",
-      "image": null
+      "image": "/images/espace/spacex-reutilisable.webp"
     },
     {
       "id": "cryosommeil",
@@ -67,7 +67,7 @@
       "authors": "Agences spatiales et hôpitaux partenaires",
       "summary": "Une hibernation médicale qui ralentit fortement le corps pendant plusieurs semaines. Elle protège les astronautes durant les longs voyages et réduit les vivres à emporter.",
       "anecdote": "Les volontaires des premiers essais se plaignaient surtout d'une chose au réveil : une faim de loup.",
-      "image": null
+      "image": "/images/espace/cryosommeil.webp"
     },
     {
       "id": "voyages-mars",
@@ -77,7 +77,7 @@
       "authors": "Compagnies spatiales privées associées aux agences internationales",
       "summary": "Des vaisseaux réguliers emmènent des passagers civils vers Mars : six mois de voyage, une escale en orbite, puis la découverte de la planète rouge.",
       "anecdote": "Le premier billet aller-retour coûtait le prix d'une maison, et le retour ne pouvait partir que deux ans plus tard.",
-      "image": null
+      "image": "/images/espace/voyages-mars.webp"
     }
   ]
 }
