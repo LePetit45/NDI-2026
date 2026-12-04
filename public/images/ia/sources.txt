@@ -1,0 +1,6 @@
+iphone-capteurs : image generer par gemini google
+transformer : image generer par gemini google
+ia-multimodale : image generer par gemini google
+assistants-ingenierie : image generer par gemini google
+interface-cerveau-machine : image generer par gemini google
+ia-symbiotiques : image generer par gemini google

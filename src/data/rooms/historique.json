@@ -47,7 +47,7 @@
       "authors": "Jack Dorsey, Noah Glass, Biz Stone et Evan Williams (San Francisco)",
       "summary": "Lancé en 2006, Twitter permet de publier des messages très courts, lisibles par tous et en temps réel. La même année, Facebook s'ouvre à tous les internautes : les réseaux sociaux deviennent un lieu central de l'information, du débat et de la mobilisation.",
       "anecdote": "Le tout premier tweet, publié le 21 mars 2006, disait simplement « just setting up my twttr ».",
-      "image": null
+      "image": "/images/historique/twitter-reseaux-sociaux.webp"
     },
     {
       "id": "accord-de-paris",
@@ -57,7 +57,7 @@
       "authors": "Les pays membres de la Convention climat de l'ONU (COP21)",
       "summary": "Adopté à Paris fin 2015 puis signé en 2016, cet accord engage presque tous les pays du monde à contenir le réchauffement nettement sous 2 °C, en visant 1,5 °C. Chaque pays fixe ses propres objectifs et doit les revoir à la hausse tous les cinq ans.",
       "anecdote": "Le jour de l'ouverture des signatures, le 22 avril 2016 à New York, 175 parties l'ont signé : un record pour un accord international en une seule journée.",
-      "image": null
+      "image": "/images/historique/accord-de-paris.webp"
     },
     {
       "id": "ia-generative-societe",
@@ -67,7 +67,7 @@
       "authors": "Usagers, entreprises, écoles et législateurs du monde entier",
       "summary": "Textes, images, musique, code : les IA génératives s'invitent dans la culture, l'éducation et le travail. En 2024, l'Union européenne adopte l'AI Act, première grande loi encadrant l'intelligence artificielle, et le débat s'ouvre sur la place à donner aux systèmes autonomes.",
       "anecdote": "Lancé fin 2022, ChatGPT a atteint environ 100 millions d'utilisateurs en deux mois : du jamais vu pour une application grand public.",
-      "image": null
+      "image": "/images/historique/ia-generative-societe.webp"
     },
     {
       "id": "traites-identite-numerique",
@@ -77,7 +77,7 @@
       "authors": "Organisations internationales et États signataires",
       "summary": "Premiers traités internationaux qui protègent l'identité numérique de chaque personne et fixent les droits et devoirs des systèmes autonomes : ce qu'ils peuvent décider seuls, et qui répond de leurs actes.",
       "anecdote": "Le texte final a été relu par des délégués humains… et par trois IA chargées de chercher les failles juridiques.",
-      "image": null
+      "image": "/images/historique/traites-identite-numerique.webp"
     }
   ]
 }
