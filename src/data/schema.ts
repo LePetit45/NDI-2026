@@ -64,6 +64,10 @@ export const NodeSchema = z.strictObject({
     .array(MarkerSchema)
     .default([])
     .describe('Showcases of other nodes of the same room that can be seen from this one, with their direction on this panorama. Clickable like markers.'),
+  slotMachine: z
+    .strictObject({ yaw: Yaw, pitch: Pitch })
+    .optional()
+    .describe('Direction of a slot machine seen from this node: a point on it opens the game that sends the visitor to a room drawn at random.'),
 });
 
 export const ItemSchema = z.strictObject({
