@@ -28,6 +28,8 @@ export type LiveVisitOptions = {
 export type LiveVisit = ReturnType<typeof createLiveVisit>;
 
 const STORAGE_KEY = 'musee.visit';
+/** Exact format of a visit code: same prefix and alphabet as the server (`server/visits.ts`). */
+const CODE_FORMAT = /^MUSE-[A-HJKMNP-Z2-9]{4}-[A-HJKMNP-Z2-9]{4}$/;
 /** Wait after the last change before reporting the view (ms). */
 const REPORT_DELAY_MS = 400;
 /** Retry delays after a failure: doubled each time, up to the maximum (ms). */
@@ -155,13 +157,22 @@ async function exists(code: string): Promise<boolean> {
 async function create(): Promise<string> {
   const response = await fetch('/api/visits', { method: 'POST' });
   if (!response.ok) throw new Error(`visit creation failed (${response.status})`);
-  const { code } = (await response.json()) as { code: string };
+  const code = asVisitCode(((await response.json()) as { code?: unknown }).code);
+  if (!code) throw new Error('visit creation returned an invalid code');
   return code;
+}
+
+/**
+ * The value if it is a well-formed visit code, else null. Codes come from the browser storage and from the server,
+ * and go into URLs and the storage: only this exact format may get through.
+ */
+function asVisitCode(value: unknown): string | null {
+  return typeof value === 'string' && CODE_FORMAT.test(value) ? value : null;
 }
 
 function readSaved(): string | null {
   try {
-    return localStorage.getItem(STORAGE_KEY);
+    return asVisitCode(localStorage.getItem(STORAGE_KEY));
   } catch {
     return null; // Storage disabled: a new visit on each load.
   }
