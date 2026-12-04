@@ -50,7 +50,7 @@
       "authors": "Apple, présenté par Steve Jobs le 9 janvier 2007",
       "summary": "Un téléphone sans clavier, piloté au doigt, qui embarque accéléromètre, capteurs de proximité et de luminosité, puis GPS et caméras. Les smartphones mettent des capteurs dans toutes les poches et produisent les données qui nourriront les futurs modèles d'IA.",
       "anecdote": "Le premier iPhone n'avait pas de boutique d'applications : l'App Store n'est arrivé qu'en juillet 2008.",
-      "image": null
+      "image": "/images/ia/iphone-capteurs.webp"
     },
     {
       "id": "transformer",
@@ -60,7 +60,7 @@
       "authors": "Ashish Vaswani et sept coauteurs (Google)",
       "summary": "Cet article décrit le Transformer, une architecture de réseau de neurones fondée sur le mécanisme d'« attention ». Elle devient le socle des grands modèles de langage modernes.",
       "anecdote": "Dans « GPT », le T signifie Transformer. Les huit auteurs de l'article sont indiqués comme contributeurs égaux, dans un ordre tiré au hasard.",
-      "image": null
+      "image": "/images/ia/transformer.webp"
     },
     {
       "id": "ia-multimodale",
@@ -70,7 +70,7 @@
       "authors": "Laboratoires de recherche et entreprises du monde entier (2023-2026)",
       "summary": "De 2023 à 2026, les modèles comprennent à la fois le texte, l'image, le son et la vidéo. Ils deviennent des agents capables d'enchaîner des actions avec des outils logiciels, et des versions compactes fonctionnent directement sur les téléphones et les ordinateurs.",
       "anecdote": "Certaines de ces IA peuvent tourner sans connexion internet, directement sur un ordinateur portable.",
-      "image": null
+      "image": "/images/ia/ia-multimodale.webp"
     },
     {
       "id": "assistants-ingenierie",
@@ -80,7 +80,7 @@
       "authors": "Laboratoires de recherche du monde entier",
       "summary": "Des IA qui conçoivent, simulent et testent des prototypes physiques de bout en bout : elles proposent un plan, lancent les simulations, pilotent l'imprimante 3D et analysent les essais.",
       "anecdote": "Le premier prototype entièrement conçu par un assistant était… une meilleure charnière de porte de placard.",
-      "image": null
+      "image": "/images/ia/assistants-ingenierie.webp"
     },
     {
       "id": "interface-cerveau-machine",
@@ -90,7 +90,7 @@
       "authors": "Équipes de neurosciences et d'ingénierie du monde entier",
       "summary": "Un simple casque léger, sans chirurgie, permet de contrôler des outils ou de communiquer par l'intention. Une avancée décisive pour les personnes paralysées ou privées de la parole.",
       "anecdote": "Les premiers utilisateurs ont dû apprendre à ne pas penser trop fort à leur liste de courses.",
-      "image": null
+      "image": "/images/ia/interface-cerveau-machine.webp"
     },
     {
       "id": "ia-symbiotiques",
@@ -100,7 +100,7 @@
       "authors": "Villes, hôpitaux et centres de recherche du monde entier",
       "summary": "Des réseaux d'IA coopèrent avec les humains pour gérer les villes, la santé préventive et la recherche fondamentale. Chaque décision reste expliquée, contestable et validée par des personnes.",
       "anecdote": "Leur charte tient en une phrase : « Aider, expliquer, ne jamais décider seule ».",
-      "image": null
+      "image": "/images/ia/ia-symbiotiques.webp"
     }
   ]
 }

@@ -29,7 +29,7 @@ Run `npm run build` and `npm test` before opening a PR.
 
 | Layer | Location | Role |
 |---|---|---|
-| Content | `src/data/museum.json`, `src/data/rooms/<id>.json`, `public/panoramas/`, `public/images/` | Single source of truth. `museum.json`: metadata and room order. One file per room: the room, its positions and the items exhibited in it |
+| Content | `src/data/museum.json`, `src/data/rooms/<id>.json`, `public/panoramas/`, `public/images/<room-id>/` | Single source of truth. `museum.json`: metadata and room order. One file per room: the room, its positions and the items exhibited in it |
 | Data | `src/data/` | Types, loading and validation of the content |
 | Viewer | `src/viewer/` | 360° tour (Photo Sphere Viewer), transitions |
 | UI | `src/ui/` | Panels, plan, navigation, visit code, guide chat |
