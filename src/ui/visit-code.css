@@ -10,26 +10,12 @@
   --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 }
 
-/* Top left corner of the tour: the visit code, and the guide button next to it (chat.css). */
-.corner {
+.visit {
   --gap: 16px;
   position: absolute;
   z-index: 45;
   top: calc(var(--gap) + env(safe-area-inset-top));
   left: calc(var(--gap) + env(safe-area-inset-left));
-  right: var(--gap);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  pointer-events: none;
-}
-.corner > * {
-  pointer-events: auto;
-}
-
-.visit {
-  position: relative;
   display: flex;
   align-items: center;
   gap: 2px;
@@ -218,7 +204,7 @@
 }
 
 @media (max-width: 720px) {
-  .corner {
+  .visit {
     --gap: 10px;
   }
   .visit__label {

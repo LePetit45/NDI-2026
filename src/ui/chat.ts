@@ -1,14 +1,13 @@
-// AI guide chat (spec V12, § 5.3): a button next to the visit code opens a chat panel (left side on desktop,
-// bottom of the screen on mobile). The guide only speaks when spoken to; the conversation is kept in the browser.
+// AI guide chat (spec V12, § 5.3): a button at the bottom left (next to the plan button on mobile) opens a chat
+// panel floating above it. The guide only speaks when spoken to; the conversation is kept in the browser.
 
 import { askGuide, GuideError, guideEnabled, type GuideMessage } from '../live/guide.ts';
+import { prefersReducedMotion } from '../viewer/motion.ts';
 import './chat.css';
 
 export type Chat = ReturnType<typeof createChat>;
 
 export type ChatOptions = {
-  /** Where the chat button goes (next to the visit code). */
-  corner: HTMLElement;
   /** Current visit code, or null while the visit is not ready. */
   code: () => string | null;
 };
@@ -18,11 +17,15 @@ const STORAGE_KEY = 'musee.guide';
 const KEPT_MESSAGES = 40;
 /** Same limit as the server (`GUIDE_LIMITS.userChars`). */
 const MAX_CHARS = 1000;
+/** Time for a bubble to grow to fit a new piece of the answer (ms). */
+const BUBBLE_GROW_MS = 250;
+/** Tallest input before it scrolls (px). */
+const MAX_INPUT_HEIGHT = 120;
 
 const SUGGESTIONS = [
-  "Qu'est-ce que je regarde ?",
+  "Qu'est-ce que je regarde\u00a0?",
   "Emmène-moi voir une réussite de l'espace",
-  'Quelle est la réussite la plus ancienne du musée ?',
+  'Quelle est la réussite la plus ancienne du musée\u00a0?',
 ];
 
 /** What the visitor sees while the guide uses a tool (MCP tool names, server/mcp.ts). */
@@ -36,22 +39,24 @@ const ACTION_TEXT: Record<string, string> = {
 };
 
 const ICONS = {
-  chat: `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H11l-4.5 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z" /></svg>`,
+  chat: `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H11l-4.5 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z" /></svg>`,
   close: `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>`,
   reset: `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" /></svg>`,
   send: `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" /></svg>`,
   stop: `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" /></svg>`,
 };
 
-export function createChat(parent: HTMLElement, { corner, code }: ChatOptions) {
+export function createChat(parent: HTMLElement, { code }: ChatOptions) {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'chat-toggle';
   button.hidden = true;
   button.setAttribute('aria-expanded', 'false');
   button.setAttribute('aria-controls', 'chat');
-  button.innerHTML = `${ICONS.chat}<span>Guide</span>`;
-  corner.append(button);
+  button.setAttribute('aria-label', 'Guide du musée');
+  button.title = 'Guide du musée';
+  button.innerHTML = ICONS.chat;
+  parent.append(button);
 
   const el = document.createElement('section');
   el.id = 'chat';
@@ -61,10 +66,7 @@ export function createChat(parent: HTMLElement, { corner, code }: ChatOptions) {
   el.inert = true;
   el.innerHTML = `
     <header class="chat__header">
-      <div>
-        <h2 id="chat-title" class="chat__title">Ton guide</h2>
-        <p class="chat__subtitle">Pose-moi tes questions, ou demande-moi de t'emmener quelque part.</p>
-      </div>
+      <h2 id="chat-title" class="chat__title">Ton guide</h2>
       <button type="button" class="chat__icon" data-reset aria-label="Nouvelle conversation" title="Nouvelle conversation">${ICONS.reset}</button>
       <button type="button" class="chat__icon" data-close aria-label="Fermer le guide">${ICONS.close}</button>
     </header>
@@ -77,9 +79,10 @@ export function createChat(parent: HTMLElement, { corner, code }: ChatOptions) {
       <p class="chat__status" role="status"></p>
     </div>
     <form class="chat__form">
-      <textarea class="chat__input" rows="1" maxlength="${MAX_CHARS}" placeholder="Écris ton message…" aria-label="Ton message au guide"></textarea>
+      <textarea class="chat__input" rows="1" maxlength="${MAX_CHARS}" placeholder="Écris ton message…" aria-label="Ton message au guide" aria-describedby="chat-privacy"></textarea>
       <button type="submit" class="chat__send" aria-label="Envoyer">${ICONS.send}</button>
-    </form>`;
+    </form>
+    <p id="chat-privacy" class="chat__privacy">N'écrivez pas d'informations personnelles.</p>`;
   parent.append(el);
 
   const part = <T extends HTMLElement>(selector: string) => el.querySelector<T>(selector)!;
@@ -107,6 +110,7 @@ export function createChat(parent: HTMLElement, { corner, code }: ChatOptions) {
   let isOpen = false;
   messages.forEach((m) => addBubble(m.role, m.content));
   updateIntro();
+  fitInput();
 
   button.addEventListener('click', () => (isOpen ? close() : open()));
   part('[data-close]').addEventListener('click', () => close());
@@ -171,12 +175,12 @@ export function createChat(parent: HTMLElement, { corner, code }: ChatOptions) {
     input.value = '';
     fitInput();
     messages.push({ role: 'user', content: text });
-    addBubble('user', text);
+    addBubble('user', text).classList.add('chat__msg--new');
     updateIntro();
     save();
 
     const bubble = addBubble('assistant', '');
-    bubble.classList.add('chat__msg--pending');
+    bubble.classList.add('chat__msg--new', 'chat__msg--pending');
     let answer = '';
     const controller = new AbortController();
     answering = controller;
@@ -188,8 +192,20 @@ export function createChat(parent: HTMLElement, { corner, code }: ChatOptions) {
         signal: controller.signal,
         onText(piece) {
           answer += piece;
-          bubble.classList.remove('chat__msg--pending');
-          bubble.textContent = answer;
+          // Each new piece of text fades in, and the bubble grows smoothly around it. The pieces stay once the
+          // answer is complete: joined into one text, the lines could break differently and the bubble would jump.
+          grow(bubble, () => {
+            bubble.classList.remove('chat__msg--pending');
+            const text = frenchSpaces(piece);
+            // A piece starting with "?" (…): the space that ends the previous one must not break either.
+            const previous = bubble.lastChild;
+            if (PUNCTUATION.test(text) && previous?.textContent?.endsWith(' '))
+              previous.textContent = `${previous.textContent.slice(0, -1)}\u00a0`;
+            const span = document.createElement('span');
+            span.className = 'chat__piece';
+            span.textContent = text;
+            bubble.append(span);
+          });
           status.textContent = '';
           scrollDown();
         },
@@ -224,10 +240,28 @@ export function createChat(parent: HTMLElement, { corner, code }: ChatOptions) {
   function addBubble(role: GuideMessage['role'], text: string): HTMLLIElement {
     const item = document.createElement('li');
     item.className = `chat__msg chat__msg--${role === 'user' ? 'user' : 'guide'}`;
-    item.textContent = text;
+    item.textContent = role === 'assistant' ? frenchSpaces(text) : text;
     log.append(item);
     scrollDown();
     return item;
+  }
+
+  /** Applies a change to a bubble, animating its size from the current one to the new one. */
+  function grow(bubble: HTMLElement, change: () => void) {
+    if (prefersReducedMotion()) return change();
+    // Size as shown now, possibly in the middle of the previous growth.
+    const from = bubble.getBoundingClientRect();
+    bubble.getAnimations().forEach((a) => a instanceof CSSAnimation || a.cancel());
+    change();
+    const to = bubble.getBoundingClientRect();
+    if (from.width === to.width && from.height === to.height) return;
+    bubble.animate(
+      [
+        { width: `${from.width}px`, height: `${from.height}px` },
+        { width: `${to.width}px`, height: `${to.height}px` },
+      ],
+      { duration: BUBBLE_GROW_MS, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
+    ).onfinish = scrollDown;
   }
 
   function setAnswering(on: boolean) {
@@ -240,9 +274,13 @@ export function createChat(parent: HTMLElement, { corner, code }: ChatOptions) {
     intro.hidden = messages.length > 0;
   }
 
+  /** Grows the input with its text, up to a few lines; a scrollbar only beyond that. */
   function fitInput() {
     input.style.height = 'auto';
-    input.style.height = `${Math.min(input.scrollHeight, 120)}px`;
+    // box-sizing: border-box: the height includes the borders, scrollHeight does not.
+    const height = input.scrollHeight + input.offsetHeight - input.clientHeight;
+    input.style.height = `${Math.min(height, MAX_INPUT_HEIGHT)}px`;
+    input.style.overflowY = height > MAX_INPUT_HEIGHT ? 'auto' : 'hidden';
   }
 
   function scrollDown() {
@@ -262,6 +300,17 @@ export function createChat(parent: HTMLElement, { corner, code }: ChatOptions) {
   void guideEnabled().then((enabled) => (button.hidden = !enabled));
 
   return { open, close };
+}
+
+/** Punctuation that takes a non-breaking space before it in French. */
+const PUNCTUATION = /^[?!:;»]/;
+
+/**
+ * French typography: a non-breaking space before ? ! : ; » and after «, so that they never start a line.
+ * Also keeps the line breaks of a streamed answer (made of pieces) the same as those of the finished text.
+ */
+function frenchSpaces(text: string): string {
+  return text.replace(/ (?=[?!:;»])/g, '\u00a0').replace(/« /g, '«\u00a0');
 }
 
 /** The saved conversation, keeping only well-formed messages. */

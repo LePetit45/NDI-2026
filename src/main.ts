@@ -25,10 +25,7 @@ const nodeFromHash = () => {
 
 // Live visit (spec § 5.4): the visit code, and the orders of an AI carried out on this screen.
 // The view is read only once the server answers, after the tour below is created.
-const corner = document.createElement('div');
-corner.className = 'corner';
-app.append(corner);
-const visitCode = createVisitCode(corner);
+const visitCode = createVisitCode(app);
 const live = createLiveVisit({
   view: () => ({ node: tour.currentNode().id, item: sheet.current(), yaw: Math.round(tour.view().yaw) }),
   onCommand: (command) => void remote.execute(command),
@@ -37,7 +34,7 @@ const live = createLiveVisit({
 });
 
 // AI guide (spec § 5.3): bound to this visit, its orders arrive through the live visit like any AI's.
-createChat(app, { corner, code: () => live.code() });
+createChat(app, { code: () => live.code() });
 
 const sheet = createSheet(app, { onChange: () => live.report() });
 const plan = createPlan(app, {
