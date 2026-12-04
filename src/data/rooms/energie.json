@@ -14,12 +14,12 @@
       "plan": { "x": 79, "y": 42 },
       "links": [{ "to": "historique-fond" }, { "to": "energie-fond" }],
       "markers": [
-        { "item": "essor-photovoltaique", "yaw": -105, "pitch": -3 },
-        { "item": "batteries-lithium-ion", "yaw": 75, "pitch": -3 }
+        { "item": "essor-photovoltaique", "yaw": -105, "pitch": -1 },
+        { "item": "batteries-lithium-ion", "yaw": 75, "pitch": -1 }
       ],
       "visible": [
-        { "item": "reacteur-fusion-france", "yaw": -161, "pitch": -1 },
-        { "item": "electricite-sans-fil", "yaw": 164, "pitch": -1 }
+        { "item": "reacteur-fusion-france", "yaw": -164, "pitch": 0 },
+        { "item": "electricite-sans-fil", "yaw": 166, "pitch": 0 }
       ]
     },
     {
@@ -29,12 +29,12 @@
       "plan": { "x": 79, "y": 58 },
       "links": [{ "to": "energie-entree" }, { "to": "ia-entree" }],
       "markers": [
-        { "item": "reacteur-fusion-france", "yaw": -75, "pitch": -3 },
-        { "item": "electricite-sans-fil", "yaw": 105, "pitch": -3 }
+        { "item": "reacteur-fusion-france", "yaw": -75, "pitch": -1 },
+        { "item": "electricite-sans-fil", "yaw": 105, "pitch": -1 }
       ],
       "visible": [
-        { "item": "essor-photovoltaique", "yaw": -19, "pitch": -1 },
-        { "item": "batteries-lithium-ion", "yaw": 16, "pitch": -1 }
+        { "item": "essor-photovoltaique", "yaw": -16, "pitch": 0 },
+        { "item": "batteries-lithium-ion", "yaw": 14, "pitch": 0 }
       ]
     }
   ],

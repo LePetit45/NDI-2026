@@ -14,18 +14,18 @@
       "plan": { "x": 21, "y": 58 },
       "links": [{ "to": "espace-fond" }, { "to": "sport-milieu" }],
       "markers": [
-        { "item": "phelps-pekin", "yaw": -160, "pitch": -3 },
-        { "item": "curry-trois-points", "yaw": -110, "pitch": -3 },
-        { "item": "mayer-decathlon", "yaw": -60, "pitch": -3 },
-        { "item": "jo-paris-2024", "yaw": 70, "pitch": -3 }
+        { "item": "phelps-pekin", "yaw": -160, "pitch": -1 },
+        { "item": "curry-trois-points", "yaw": -110, "pitch": -1 },
+        { "item": "mayer-decathlon", "yaw": -60, "pitch": -1 },
+        { "item": "jo-paris-2024", "yaw": 70, "pitch": -1 }
       ],
       "visible": [
-        { "item": "duplantis-perche", "yaw": -47, "pitch": -3 },
-        { "item": "marathon-sous-2h", "yaw": -38, "pitch": -2 },
-        { "item": "cr7-1000-buts", "yaw": -20, "pitch": -1 },
-        { "item": "grand-chelem-25", "yaw": 28, "pitch": -2 },
-        { "item": "cent-metres-9-50", "yaw": -5, "pitch": -1 },
-        { "item": "nba-100-points", "yaw": 19, "pitch": -1 }
+        { "item": "duplantis-perche", "yaw": -39, "pitch": -1 },
+        { "item": "marathon-sous-2h", "yaw": -34, "pitch": 0 },
+        { "item": "cr7-1000-buts", "yaw": -18, "pitch": 0 },
+        { "item": "grand-chelem-25", "yaw": 23, "pitch": 0 },
+        { "item": "cent-metres-9-50", "yaw": -4, "pitch": 0 },
+        { "item": "nba-100-points", "yaw": 16, "pitch": 0 }
       ]
     },
     {
@@ -35,18 +35,18 @@
       "plan": { "x": 20, "y": 50 },
       "links": [{ "to": "sport-entree" }, { "to": "sport-fond" }],
       "markers": [
-        { "item": "duplantis-perche", "yaw": -140, "pitch": -3 },
-        { "item": "marathon-sous-2h", "yaw": -90, "pitch": -3 },
-        { "item": "cr7-1000-buts", "yaw": -40, "pitch": -3 },
-        { "item": "grand-chelem-25", "yaw": 90, "pitch": -3 }
+        { "item": "duplantis-perche", "yaw": -140, "pitch": -1 },
+        { "item": "marathon-sous-2h", "yaw": -90, "pitch": -1 },
+        { "item": "cr7-1000-buts", "yaw": -40, "pitch": -1 },
+        { "item": "grand-chelem-25", "yaw": 90, "pitch": -1 }
       ],
       "visible": [
-        { "item": "phelps-pekin", "yaw": -176, "pitch": -1 },
-        { "item": "curry-trois-points", "yaw": -158, "pitch": -2 },
-        { "item": "jo-paris-2024", "yaw": 137, "pitch": -2 },
-        { "item": "utmb-sous-15h", "yaw": -22, "pitch": -2 },
-        { "item": "cent-metres-9-50", "yaw": -4, "pitch": -1 },
-        { "item": "nba-100-points", "yaw": 43, "pitch": -2 }
+        { "item": "phelps-pekin", "yaw": -178, "pitch": 0 },
+        { "item": "curry-trois-points", "yaw": -162, "pitch": 0 },
+        { "item": "jo-paris-2024", "yaw": 142, "pitch": 0 },
+        { "item": "utmb-sous-15h", "yaw": -18, "pitch": 0 },
+        { "item": "cent-metres-9-50", "yaw": -2, "pitch": 0 },
+        { "item": "nba-100-points", "yaw": 38, "pitch": 0 }
       ]
     },
     {
@@ -56,18 +56,18 @@
       "plan": { "x": 21, "y": 42 },
       "links": [{ "to": "sport-milieu" }, { "to": "ville-entree" }],
       "markers": [
-        { "item": "saut-9-metres", "yaw": -120, "pitch": -3 },
-        { "item": "utmb-sous-15h", "yaw": -70, "pitch": -3 },
-        { "item": "cent-metres-9-50", "yaw": -20, "pitch": -3 },
-        { "item": "nba-100-points", "yaw": 110, "pitch": -3 }
+        { "item": "saut-9-metres", "yaw": -120, "pitch": -1 },
+        { "item": "utmb-sous-15h", "yaw": -70, "pitch": -1 },
+        { "item": "cent-metres-9-50", "yaw": -20, "pitch": -1 },
+        { "item": "nba-100-points", "yaw": 110, "pitch": -1 }
       ],
       "visible": [
-        { "item": "phelps-pekin", "yaw": -175, "pitch": -1 },
-        { "item": "jo-paris-2024", "yaw": 161, "pitch": -1 },
-        { "item": "duplantis-perche", "yaw": -160, "pitch": -1 },
-        { "item": "marathon-sous-2h", "yaw": -142, "pitch": -2 },
-        { "item": "cr7-1000-buts", "yaw": -133, "pitch": -3 },
-        { "item": "grand-chelem-25", "yaw": 152, "pitch": -2 }
+        { "item": "phelps-pekin", "yaw": -176, "pitch": 0 },
+        { "item": "jo-paris-2024", "yaw": 164, "pitch": 0 },
+        { "item": "duplantis-perche", "yaw": -162, "pitch": 0 },
+        { "item": "marathon-sous-2h", "yaw": -146, "pitch": 0 },
+        { "item": "cr7-1000-buts", "yaw": -141, "pitch": -1 },
+        { "item": "grand-chelem-25", "yaw": 157, "pitch": 0 }
       ]
     }
   ],
