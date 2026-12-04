@@ -1,4 +1,4 @@
-/* Museum plan: translucent minimap on the right (desktop), modal dialog (mobile). */
+/* Museum plan: minimap drawn straight over the tour on the right (desktop), modal dialog (mobile). */
 
 .minimap,
 .plan {
@@ -7,37 +7,67 @@
   --paper: #fbfaf7;
 }
 
+/* Minimap: no panel, white lines with a dark shadow, readable on light walls as on dark floors. */
 .minimap {
+  --line: #fff;
+  --shade: drop-shadow(0 0 1px rgba(0, 0, 0, 0.7)) drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45));
   position: absolute;
   z-index: 30;
   top: 50%;
   right: 16px;
   width: clamp(200px, 19vw, 260px);
-  padding: 10px 12px 12px;
-  border-radius: 16px;
-  background: rgba(251, 250, 247, 0.62);
-  backdrop-filter: blur(8px);
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
-  color: var(--ink);
+  color: var(--line);
   font-family: system-ui, sans-serif;
   transform: translateY(-50%);
-  transition: background 0.25s ease;
-}
-.minimap:hover,
-.minimap:focus-within {
-  background: rgba(251, 250, 247, 0.9);
 }
 .minimap .plan__map {
   margin: 0;
+  filter: var(--shade);
 }
-/* Small map: larger room names and positions. */
+.minimap .plan__area {
+  fill: rgba(255, 255, 255, 0.16);
+}
+.minimap .plan__area--stroke {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.16);
+}
+.minimap .plan__passage {
+  stroke: var(--line);
+  stroke-width: 0.7;
+}
+.minimap .plan__passage--door {
+  stroke: rgba(255, 255, 255, 0.8);
+  stroke-width: 0.5;
+}
+/* Small map: larger room names. */
 .minimap .plan__label {
+  fill: var(--line);
   font-size: 6.4px;
+}
+.minimap .plan__dot {
+  fill: rgba(0, 0, 0, 0.25);
+  stroke: var(--line);
+}
+.minimap .plan__halo {
+  stroke: var(--line);
+}
+.minimap .plan__node--current .plan__dot {
+  fill: var(--line);
+  stroke: rgba(0, 0, 0, 0.45);
+  stroke-width: 0.4;
+}
+.minimap .plan__node:focus-visible .plan__hit {
+  stroke: var(--line);
 }
 .minimap .plan__caption {
   min-height: 2.6em;
+  color: var(--line);
   font-size: 12px;
+  font-weight: 600;
   line-height: 1.3;
+  text-shadow:
+    0 0 2px rgba(0, 0, 0, 0.7),
+    0 1px 4px rgba(0, 0, 0, 0.5);
 }
 
 .plan {
@@ -220,9 +250,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .minimap {
-    transition: none;
-  }
   .plan__node--current .plan__halo {
     animation: none;
   }
