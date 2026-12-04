@@ -48,7 +48,8 @@ src/
   style.css        Styles globaux
   data/            Données du musée (salles, positions, fiches)
   viewer/          Visite 360° (Photo Sphere Viewer)
-  ui/              Interface (fiches, plan, navigation)
+  ui/              Interface (fiches, plan, navigation, code de visite)
+  live/            Visite en direct : code de visite, canal temps réel, ordres des IA
 server/            Serveur : site, API, visites en direct (SSE), serveur MCP
 ```
 

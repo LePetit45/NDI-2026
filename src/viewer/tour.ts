@@ -243,8 +243,13 @@ export function createTour(container: HTMLElement, options: TourOptions) {
     if (!location) throw new Error(`unknown item "${itemId}"`);
     const { node, marker } = location;
     if (currentNode().id !== node.id) await goTo(node.id, { lookAt: marker });
+    await frameShowcase(marker);
+  }
+
+  /** Turns to a showcase of the current node (degrees), framed beside the interface, once any move is over. */
+  async function frameShowcase(direction: Angle): Promise<void> {
     await idle();
-    await lookAtShowcase({ yaw: rad(marker.yaw), pitch: rad(marker.pitch) });
+    await lookAtShowcase({ yaw: rad(direction.yaw), pitch: rad(direction.pitch) });
   }
 
   /** Current view direction, in degrees. */
@@ -262,6 +267,9 @@ export function createTour(container: HTMLElement, options: TourOptions) {
     view,
     goTo,
     showItem,
+    frameShowcase,
+    /** Called whenever the view direction changes (drag, keyboard, animation). */
+    onViewChanged: (listener: () => void) => viewer.addEventListener('position-updated', listener),
     destroy: () => viewer.destroy(),
   };
 }

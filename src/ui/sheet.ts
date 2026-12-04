@@ -7,7 +7,12 @@ import './sheet.css';
 
 export type Sheet = ReturnType<typeof createSheet>;
 
-export function createSheet(parent: HTMLElement) {
+export type SheetOptions = {
+  /** The sheet opened, switched to another item or closed. */
+  onChange?: (itemId: string | null) => void;
+};
+
+export function createSheet(parent: HTMLElement, { onChange }: SheetOptions = {}) {
   const el = document.createElement('aside');
   el.className = 'sheet';
   el.setAttribute('role', 'dialog');
@@ -73,6 +78,7 @@ export function createSheet(parent: HTMLElement) {
     const wasOpen = openItem !== null;
     openItem = item.id;
     fill(item, room);
+    onChange?.(openItem);
 
     if (wasOpen) {
       if (!prefersReducedMotion())
@@ -94,6 +100,7 @@ export function createSheet(parent: HTMLElement) {
   function close() {
     if (openItem === null) return;
     openItem = null;
+    onChange?.(null);
     const hadFocus = el.contains(document.activeElement);
     el.classList.remove('sheet--open');
     el.inert = true;
