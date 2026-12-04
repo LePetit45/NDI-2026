@@ -1,6 +1,7 @@
 // Museum plan (spec V8): every room and position, drawn from the `plan` coordinates of the data.
-// On desktop it stays on screen as a minimap on the right; on mobile it opens as a dialog.
-// The current position is highlighted; clicking a position jumps to it.
+// On desktop it stays on screen as a minimap on the right; on mobile a round button opens it as a dialog.
+// Positions already visited are filled in white (remembered in the browser), the current one pulses;
+// clicking a position jumps to it.
 
 import type { Museum, MuseumNode, Room } from '../data/museum.ts';
 import { prefersReducedMotion } from '../viewer/motion.ts';
@@ -14,13 +15,19 @@ export type PlanOptions = {
   onSelect: (nodeId: string) => void;
 };
 
+/** Visited positions, kept in the browser until its site data is cleared. */
+const VISITED_KEY = 'ndi-2026:visited-nodes';
+
 /** Room labels sit outside the ring of rooms: distance from the centre, as a multiple of the room's own. */
 const LABEL_SPREAD = 1.42;
+/** Rooms on the sides of the plan: their name sits beside their positions, this far from the outermost one. */
+const SIDE_LABEL_GAP = 4.5;
+/** Centre of the plan; the drawing area is symmetric around it, so that the caption centred below is too. */
 const CENTRE = { x: 50, y: 50 };
 
 export function createPlan(parent: HTMLElement, { museum, onSelect }: PlanOptions) {
   const map = (label: string) =>
-    `<svg class="plan__map" viewBox="-6 -2 112 104" role="group" aria-label="${label}">${drawPlan(museum)}</svg>
+    `<svg class="plan__map" viewBox="-12 -2 124 104" role="group" aria-label="${label}">${drawPlan(museum)}</svg>
      <p class="plan__caption" aria-live="polite"></p>`;
 
   // Desktop: always on screen, shown and hidden by CSS.
@@ -30,7 +37,16 @@ export function createPlan(parent: HTMLElement, { museum, onSelect }: PlanOption
   minimap.innerHTML = map('Salles et positions');
   parent.appendChild(minimap);
 
-  // Mobile: dialog opened by the plan button of the menu.
+  // Mobile: dialog opened by a round button at the bottom left (hidden on desktop by CSS).
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'plan-button';
+  button.setAttribute('aria-haspopup', 'dialog');
+  button.setAttribute('aria-label', 'Plan du musée');
+  button.innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 2.2 6 2v11.6l-6-2V6.2Z" /></svg>`;
+  button.addEventListener('click', () => open());
+  parent.appendChild(button);
+
   const dialog = document.createElement('dialog');
   dialog.className = 'plan';
   dialog.setAttribute('aria-labelledby', 'plan-title');
@@ -52,18 +68,12 @@ export function createPlan(parent: HTMLElement, { museum, onSelect }: PlanOption
     spots: [...root.querySelectorAll<SVGGElement>('.plan__node')],
   }));
   let current: string | null = null;
+  const visited = loadVisited(museum);
 
-  const describe = (node: MuseumNode) => `${museum.getRoom(node.room)!.name} · ${node.name}`;
-
-  /** Caption under a map: the hovered or focused position, else where the visitor stands. */
+  /** Caption under a map: the name of the hovered or focused position, nothing otherwise. */
   function showCaption(caption: HTMLElement, nodeId: string | null) {
     const node = nodeId ? museum.getNode(nodeId) : undefined;
-    if (!node) {
-      caption.textContent = '';
-      return;
-    }
-    caption.textContent = nodeId === current ? `Vous êtes ici : ${describe(node)}` : describe(node);
-    caption.style.setProperty('--c', museum.getRoom(node.room)!.color);
+    caption.textContent = node ? `${museum.getRoom(node.room)!.name} · ${node.name}` : '';
   }
 
   function select(nodeId: string) {
@@ -82,9 +92,10 @@ export function createPlan(parent: HTMLElement, { museum, onSelect }: PlanOption
         }
       });
       spot.addEventListener('pointerenter', () => showCaption(caption, id));
-      spot.addEventListener('focus', () => showCaption(caption, id));
-      spot.addEventListener('pointerleave', () => showCaption(caption, current));
-      spot.addEventListener('blur', () => showCaption(caption, current));
+      // Keyboard focus only: opening the dialog focuses the current position, which must not name it.
+      spot.addEventListener('focus', () => spot.matches(':focus-visible') && showCaption(caption, id));
+      spot.addEventListener('pointerleave', () => showCaption(caption, null));
+      spot.addEventListener('blur', () => showCaption(caption, null));
     }
 
   dialog.querySelector('.plan__close')!.addEventListener('click', () => close());
@@ -119,18 +130,20 @@ export function createPlan(parent: HTMLElement, { museum, onSelect }: PlanOption
     if (dialog.open) dialog.close();
   }
 
-  /** Highlights the position where the visitor stands. */
+  /** Highlights the position where the visitor stands, and marks it as visited. */
   function setCurrent(nodeId: string) {
     current = nodeId;
-    for (const { caption, spots } of views) {
+    visited.add(nodeId);
+    saveVisited(visited);
+    for (const { spots } of views)
       for (const spot of spots) {
-        const here = spot.dataset.node === nodeId;
+        const id = spot.dataset.node!;
+        const here = id === nodeId;
         spot.classList.toggle('plan__node--current', here);
+        spot.classList.toggle('plan__node--visited', visited.has(id));
         if (here) spot.setAttribute('aria-current', 'location');
         else spot.removeAttribute('aria-current');
       }
-      showCaption(caption, nodeId);
-    }
   }
 
   return { open, close, setCurrent, isOpen: () => dialog.open };
@@ -171,15 +184,20 @@ function drawPlan(museum: Museum): string {
     .join('');
 
   // Room names, pushed outwards from the centre of the plan; the hall's sits under its position.
+  // On the left and right sides, a centred name would cover the positions: it is aligned beside them instead.
   const labels = museum.rooms
     .map((room) => {
       const nodes = nodesOf(room);
       const cx = nodes.reduce((sum, n) => sum + n.plan.x, 0) / nodes.length;
       const cy = nodes.reduce((sum, n) => sum + n.plan.y, 0) / nodes.length;
-      const spread = Math.hypot(cx - CENTRE.x, cy - CENTRE.y) < 5 ? 0 : LABEL_SPREAD;
-      const x = spread ? CENTRE.x + (cx - CENTRE.x) * spread : cx;
-      const y = spread ? CENTRE.y + (cy - CENTRE.y) * spread : cy + 6.5;
-      return `<text class="plan__label" style="--c:${room.color}" x="${round(x)}" y="${round(y)}">${escapeXml(room.name)}</text>`;
+      const text = (x: number, y: number, anchor = 'middle') =>
+        `<text class="plan__label" style="--c:${room.color};text-anchor:${anchor}" x="${round(x)}" y="${round(y)}">${escapeXml(room.name)}</text>`;
+      const distance = Math.hypot(cx - CENTRE.x, cy - CENTRE.y);
+      if (distance < 5) return text(cx, cy + 6.5);
+      const side = (cx - CENTRE.x) / distance;
+      if (side < -0.8) return text(Math.min(...nodes.map((n) => n.plan.x)) - SIDE_LABEL_GAP, cy, 'end');
+      if (side > 0.8) return text(Math.max(...nodes.map((n) => n.plan.x)) + SIDE_LABEL_GAP, cy, 'start');
+      return text(CENTRE.x + (cx - CENTRE.x) * LABEL_SPREAD, CENTRE.y + (cy - CENTRE.y) * LABEL_SPREAD);
     })
     .join('');
 
@@ -196,6 +214,24 @@ function drawPlan(museum: Museum): string {
     .join('');
 
   return `<g aria-hidden="true">${areas}${passages}${labels}</g>${spots}`;
+}
+
+/** Visited positions saved in the browser, restricted to those that still exist. Empty if storage is unavailable. */
+function loadVisited(museum: Museum): Set<string> {
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem(VISITED_KEY) ?? '[]');
+    return new Set(Array.isArray(saved) ? saved.filter((id): id is string => typeof id === 'string' && !!museum.getNode(id)) : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function saveVisited(visited: Set<string>) {
+  try {
+    localStorage.setItem(VISITED_KEY, JSON.stringify([...visited]));
+  } catch {
+    // Storage full or disabled (private browsing): the plan still works for this page.
+  }
 }
 
 const round = (n: number) => Math.round(n * 10) / 10;

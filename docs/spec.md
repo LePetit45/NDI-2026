@@ -40,7 +40,7 @@ Priorités, dans l'ordre :
 
 - **3 positions par salle en moyenne** (~19 panoramas avec le hall). Une salle peut en avoir plus ou moins.
 - Le nombre de salles, de positions et de liens n'est **jamais codé en dur** : tout est décrit dans les données (§ 6). Ajouter une position = ajouter un panorama + une entrée dans les données.
-- Les liens suivent le parcours en boucle (§ 3.1) et peuvent être empruntés dans les deux sens. Pour sauter directement à une salle, le visiteur utilise le menu des salles ou le plan (V8, V9).
+- Les liens suivent le parcours en boucle (§ 3.1) et peuvent être empruntés dans les deux sens. Pour sauter directement à une position, le visiteur utilise le plan (V8).
 
 ### 3.3 Inventions
 
@@ -75,8 +75,8 @@ Priorités, dans l'ordre :
 | V5 | Annonce de salle | En entrant dans une nouvelle salle : grand titre animé + accroche. |
 | V6 | Vitrines | Marqueurs cliquables sur les inventions, superposés au panorama. |
 | V7 | Fiche | Panneau latéral (desktop) ou panneau du bas (mobile), avec animation d'ouverture. Fermeture par bouton, `Échap` ou changement de position. |
-| V8 | Plan | Plan cliquable de toutes les salles et positions, position courante mise en évidence. Clic = saut direct. |
-| V9 | Menu des salles | Accès direct à chaque salle (première position). |
+| V8 | Plan | Plan cliquable de toutes les salles et positions, en blanc : position courante mise en évidence (halo), positions déjà visitées pleines, mémorisées dans le navigateur. Nom d'une position au survol. Clic = saut direct. Desktop : mini-carte toujours affichée à droite. Mobile : bouton rond blanc en bas à gauche qui ouvre le plan. |
+| V9 | ~~Menu des salles~~ | Retiré : le plan (V8) donne déjà un accès direct à chaque position. |
 | V10 | Liens profonds | Chaque position a une URL (`/#energie-entree`), partageable. |
 | V11 | Code de visite | Affiché discrètement dans l'interface, copiable, avec une aide « Pilotez votre visite depuis votre IA ». |
 | V12 | Guide IA | Chat intégré au site (§ 5). |
