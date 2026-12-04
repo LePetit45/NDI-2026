@@ -75,10 +75,12 @@ export const ItemSchema = z.strictObject({
   anecdote: Text(300).describe('"Le saviez-vous ?", 1-2 sentences.'),
   image: z
     .string()
-    .regex(/^\/images\/[a-z0-9-]+\.(webp|jpg|png)$/, 'expected "/images/<name>.webp"')
+    .regex(/^\/images\/(?:[a-z0-9-]+\/)?[a-z0-9-]+\.(webp|jpg|png)$/, 'expected "/images/<room-id>/<item-id>.webp"')
     .nullable()
     .default(null)
-    .describe('Picture of the sheet in public/images/. null = not made yet.'),
+    .describe(
+      'Picture of the item, in public/images/<room-id>/: shown on its sheet and hung above its showcase in the panorama. null = not made yet.',
+    ),
   source: z
     .enum(['reel', 'fiction'])
     .describe('Internal, never displayed: reel (up to 2026, facts checked by a human) or fiction (2027 and later).'),

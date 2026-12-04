@@ -47,7 +47,7 @@
       "authors": "Allemagne et Espagne, puis industrie solaire chinoise",
       "summary": "Portées par des tarifs d'achat garantis en Allemagne et en Espagne, les installations solaires explosent à la fin des années 2000. La production de masse fait ensuite chuter les prix, et le solaire devient l'une des sources d'électricité les moins chères au monde.",
       "anecdote": "Le prix des panneaux solaires a été divisé par dix environ au cours des années 2010.",
-      "image": null
+      "image": "/images/energie/essor-photovoltaique.webp"
     },
     {
       "id": "batteries-lithium-ion",
@@ -57,7 +57,7 @@
       "authors": "John Goodenough, Stanley Whittingham et Akira Yoshino, puis l'industrie automobile",
       "summary": "Inventée dans les années 1970-1980, la batterie lithium-ion change d'échelle : son prix s'effondre au cours des années 2010 et, autour de 2020, voitures électriques et stockage d'énergie décollent dans le monde entier.",
       "anecdote": "John Goodenough a reçu le prix Nobel de chimie 2019 à 97 ans : le lauréat le plus âgé de l'histoire du Nobel.",
-      "image": null
+      "image": "/images/energie/batteries-lithium-ion.webp"
     },
     {
       "id": "reacteur-fusion-france",
@@ -67,7 +67,7 @@
       "authors": "Chercheurs et ingénieurs européens de la fusion",
       "summary": "Un tokamak installé en France fournit pour la première fois de l'électricité au réseau de façon continue, en reproduisant la réaction qui fait briller le Soleil, sans gaz à effet de serre et avec très peu de déchets durables.",
       "anecdote": "Le jour de la mise en service, la salle de contrôle a fêté l'événement… avec un gâteau en forme d'anneau.",
-      "image": null
+      "image": "/images/energie/reacteur-fusion-france.webp"
     },
     {
       "id": "electricite-sans-fil",
@@ -77,7 +77,7 @@
       "authors": "Gestionnaires des réseaux électriques d'Europe et d'Afrique",
       "summary": "Les dernières grandes lignes à haute tension sont démontées : l'électricité voyage désormais sur de longues distances par faisceaux d'ondes, entre des stations relais, sans pylônes ni câbles.",
       "anecdote": "Les oiseaux migrateurs ont mis quelques saisons à comprendre qu'il n'y avait plus de fils où se poser.",
-      "image": null
+      "image": "/images/energie/electricite-sans-fil.webp"
     }
   ]
 }
