@@ -21,7 +21,10 @@ export const testMuseum = () =>
       { id: 'espace', kind: 'theme', name: 'Espace', tagline: 'Au-delà du ciel', color: '#3f6f9f', entryNode: 'espace-entree' },
     ],
     nodes: [
-      { id: 'hall', room: 'hall', name: 'Centre du hall', panorama: null, plan: { x: 50, y: 50 }, links: [{ to: 'energie-entree' }, { to: 'espace-entree' }] },
+      {
+        id: 'hall', room: 'hall', name: 'Centre du hall', panorama: null, plan: { x: 50, y: 50 }, links: [{ to: 'energie-entree' }, { to: 'espace-entree' }],
+        slotMachine: { yaw: 56, pitch: -2 },
+      },
       {
         id: 'energie-entree', room: 'energie', name: 'Entrée Énergie', panorama: null, plan: { x: 30, y: 50 },
         links: [{ to: 'hall' }, { to: 'energie-fond' }],

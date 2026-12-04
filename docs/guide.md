@@ -12,7 +12,7 @@ server/guide.ts ── OpenRouter (server/openrouter.ts), streamed, with tools
   │  tool calls
   ▼
 server/guide-tools.ts ── in-process MCP client ──► server/mcp.ts (same tools as external assistants)
-                                                     │ move_visitor / open_exhibit
+                                                     │ move_visitor / open_exhibit / spin_slot_machine
                                                      ▼
                                           visit's SSE channel → the browser moves (src/live/remote.ts)
 ```

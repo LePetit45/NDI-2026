@@ -98,7 +98,7 @@ const tour = createTour(app.querySelector<HTMLElement>('#viewer')!, {
   coveredAreas: () => [plan.minimapArea()].filter((area) => area !== undefined),
 });
 
-const remote = createRemote({ museum, tour, sheet });
+const remote = createRemote({ museum, tour, sheet, slotMachine });
 tour.onViewChanged(() => live.report());
 
 if (!deepLink) {

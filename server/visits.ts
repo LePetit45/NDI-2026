@@ -22,7 +22,9 @@ export type Angle = { yaw: number; pitch: number };
 /** Orders sent to the browser, executed with the usual transitions. */
 export type Command =
   | { type: 'move'; node: string; lookAt: Angle | null }
-  | { type: 'open'; item: string; node: string; lookAt: Angle };
+  | { type: 'open'; item: string; node: string; lookAt: Angle }
+  /** Plays the slot machine seen from `node` (in direction `lookAt`); its reels stop on `room`, drawn by the server. */
+  | { type: 'slot'; node: string; lookAt: Angle; room: string };
 
 /** An open real-time channel to a browser tab (Server-Sent Events). */
 export type Stream = { send(event: string, data: unknown): void; close(): void };

@@ -3,12 +3,13 @@
 
 import type { Museum } from '../data/museum.ts';
 import type { Sheet } from '../ui/sheet.ts';
+import type { SlotMachine } from '../ui/slot-machine.ts';
 import type { Tour } from '../viewer/tour.ts';
 import type { Command } from './visit.ts';
 
-export type RemoteOptions = { museum: Museum; tour: Tour; sheet: Sheet };
+export type RemoteOptions = { museum: Museum; tour: Tour; sheet: Sheet; slotMachine: SlotMachine };
 
-export function createRemote({ museum, tour, sheet }: RemoteOptions) {
+export function createRemote({ museum, tour, sheet, slotMachine }: RemoteOptions) {
   /** Incremented by every order: an order overtaken by a newer one stops after its move. */
   let latest = 0;
 
@@ -20,6 +21,16 @@ export function createRemote({ museum, tour, sheet }: RemoteOptions) {
     if (command.type === 'move') {
       sheet.close();
       return tour.goTo(node.id, { lookAt: command.lookAt ?? undefined });
+    }
+
+    if (command.type === 'slot') {
+      if (!node.slotMachine) return ignore(command, 'no slot machine at this position');
+      // Walk to the machine and face it, then play: the reels stop on the room drawn by the server.
+      sheet.close();
+      await tour.goTo(node.id, { lookAt: command.lookAt });
+      if (ticket !== latest) return;
+      if (!slotMachine.play(command.room)) ignore(command, 'room not on the reels, or a game is running');
+      return;
     }
 
     const item = museum.getItem(command.item);
