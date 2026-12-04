@@ -40,6 +40,8 @@ Environment variables: paste the content of [`.env.example`](../.env.example) in
 
 The other ones (limits, rate limits, guide limits) are described in [`server.md`](server.md#configuration).
 
+The audience counters are kept in the `stats` volume (`/app/data/stats.json`), so they survive redeployments. Deleting the stack's volumes resets them.
+
 ## Reverse proxy
 
 The proxy in front of the container must:

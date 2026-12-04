@@ -1,12 +1,14 @@
 import './style.css';
 import { museum } from './data/index.ts';
 import { createRemote } from './live/remote.ts';
+import { countView } from './stats/count.ts';
 import { createLiveVisit } from './live/visit.ts';
 import { createBanner } from './ui/banner.ts';
 import { createChat } from './ui/chat.ts';
 import { createPlan } from './ui/plan.ts';
 import { createRoute } from './ui/route.ts';
 import { createSheet } from './ui/sheet.ts';
+import { createShare } from './ui/share.ts';
 import { createVisitCode } from './ui/visit-code.ts';
 import { showWelcome } from './ui/welcome.ts';
 import { createTour } from './viewer/tour.ts';
@@ -42,6 +44,14 @@ const plan = createPlan(app, {
   onSelect: (nodeId) => void tour.goTo(nodeId),
 });
 const banner = createBanner(app);
+// Share the position the visitor stands at, through plain links (no script from the networks).
+createShare(app, () => {
+  const node = tour.currentNode();
+  return {
+    url: `${location.origin}/#${node.id}`,
+    text: `${museum.meta.title} : ${museum.getRoom(node.room)!.name} · ${node.name}`,
+  };
+});
 const route = createRoute(museum);
 
 /** A deep link goes straight to its position; otherwise the visit starts with the welcome screen (spec V1). */
@@ -56,6 +66,8 @@ const tour = createTour(app.querySelector<HTMLElement>('#viewer')!, {
     sheet.close();
     plan.setCurrent(node.id);
     live.report();
+    // Anonymous audience counters (no cookie, no identifier): a page load is a visit, a position a page view.
+    countView(node.id, !previous);
     // Behind the welcome screen the URL stays bare, so that reloading the page shows it again.
     if (!entered) return;
     history.replaceState(null, '', `#${node.id}`);

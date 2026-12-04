@@ -82,6 +82,24 @@
   cursor: progress;
 }
 
+/* Legal links, at the bottom of the screen. */
+.welcome__legal {
+  position: absolute;
+  right: 0;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  left: 0;
+  margin: 0;
+  padding: 0 16px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.welcome__legal a {
+  color: inherit;
+}
+.welcome__legal a:hover {
+  color: var(--ink);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .welcome__enter {
     transition: none;

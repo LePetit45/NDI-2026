@@ -26,7 +26,11 @@ export function showWelcome(parent: HTMLElement, museum: Museum, tour: Tour): We
       <p class="welcome__years"></p>
       <p class="welcome__text">Entrez dans quarante ans d'inventions, de découvertes et d'exploits, des plus réels aux plus audacieux.</p>
       <button class="welcome__enter" type="button" disabled>Chargement…</button>
-    </div>`;
+    </div>
+    <p class="welcome__legal">
+      Sans cookie ni traceur ·
+      <a href="/mentions-legales">Mentions légales</a> · <a href="/confidentialite">Confidentialité</a> · <a href="/stats">Statistiques</a>
+    </p>`;
   screen.querySelector('.welcome__title')!.textContent = title;
   screen.querySelector('.welcome__years')!.textContent = subtitle;
   parent.appendChild(screen);
@@ -67,6 +71,7 @@ export function showWelcome(parent: HTMLElement, museum: Museum, tour: Tour): We
           return;
         }
         tl.to(inner, { autoAlpha: 0, y: -12, duration: 0.4, ease: 'power2.in' }, 0)
+          .to(screen.querySelector('.welcome__legal'), { autoAlpha: 0, duration: 0.3 }, 0)
           .to(screen, { '--blur': '0px', '--veil': 0, duration: 1.1, ease: 'power2.out' }, 0.2)
           .to(zoom, { level: baseZoom, duration: 1.2, ease: 'power3.out', onUpdate: () => viewer.zoom(zoom.level) }, 0.2)
           .set(screen, { autoAlpha: 0 });

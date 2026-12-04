@@ -31,6 +31,8 @@ COPY server ./server
 COPY src/data ./src/data
 COPY public ./public
 COPY --from=build /app/dist ./dist
+# Volume of the audience counters (compose.yaml): created here so that it belongs to the node user.
+RUN mkdir -p /app/data && chown node:node /app/data
 
 USER node
 EXPOSE 3000

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fréquentation · Musée des Réussites de l'Humanité</title>
+  </head>
+  <body>
+    <main class="stats">
+      <p class="stats__back"><a href="/">← Retour au musée</a></p>
+      <h1>Fréquentation du musée</h1>
+      <p class="stats__lede">
+        Mesure d'audience maison, sans cookie ni traceur : le site ne dépose rien dans votre navigateur et ne conserve ni
+        adresse IP, ni identifiant, ni information sur votre appareil. Seuls des compteurs anonymes sont gardés, 25 mois au
+        plus.
+      </p>
+      <p class="stats__status" aria-live="polite">Chargement…</p>
+      <div class="stats__content" hidden>
+        <section class="stats__cards" aria-label="Chiffres clés"></section>
+        <section>
+          <h2>Dernières pages vues</h2>
+          <p class="stats__note">Heure de Paris, à la minute. Une page vue = une position atteinte dans la visite.</p>
+          <ol class="stats__recent"></ol>
+        </section>
+        <section>
+          <h2>Par jour</h2>
+          <p class="stats__note">Une visite = un chargement du site.</p>
+          <table class="stats__table stats__days">
+            <thead><tr><th scope="col">Jour</th><th scope="col">Visites</th><th scope="col">Pages vues</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </section>
+        <section>
+          <h2>Par position</h2>
+          <table class="stats__table stats__nodes">
+            <thead><tr><th scope="col">Salle</th><th scope="col">Position</th><th scope="col">Pages vues</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </section>
+      </div>
+      <p class="stats__note stats__legal">
+        <a href="/mentions-legales">Mentions légales</a> · <a href="/confidentialite">Politique de confidentialité</a>
+      </p>
+    </main>
+    <script type="module" src="/src/stats/page.ts"></script>
+  </body>
+</html>

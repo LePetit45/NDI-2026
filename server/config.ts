@@ -31,6 +31,8 @@ const EnvSchema = z.object({
   /** Messages to the guide per minute, per IP and per visit. */
   RATE_LIMIT_GUIDE: int(10),
   RATE_LIMIT_GUIDE_VISIT: int(6),
+  /** JSON file of the audience counters (a Docker volume in production). In memory when not set. */
+  STATS_FILE: z.string().optional(),
 });
 
 export type Config = {
@@ -45,6 +47,7 @@ export type Config = {
   guide: { apiKey: string | undefined; model: string; maxTokens: number };
   /** Maximum size of a JSON request body. */
   bodyLimit: string;
+  statsFile: string | undefined;
 };
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -78,5 +81,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     },
     guide: { apiKey: e.OPENROUTER_API_KEY, model: e.OPENROUTER_MODEL, maxTokens: e.GUIDE_MAX_TOKENS },
     bodyLimit: '32kb',
+    statsFile: e.STATS_FILE,
   };
 }
