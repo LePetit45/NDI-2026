@@ -1,0 +1,54 @@
+/* Room announcement: large centred title over the panorama. */
+
+.room-banner {
+  --c: #2b2823;
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  color: #fff;
+  pointer-events: none;
+  /* Soft shade behind the text, so that it stays readable on any panorama. */
+  background: radial-gradient(ellipse 60% 40% at 50% 50%, rgba(20, 18, 15, 0.42), transparent 75%);
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45);
+}
+
+.room-banner p {
+  margin: 0;
+}
+
+.room-banner__kicker {
+  font: 600 13px/1 system-ui, sans-serif;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  opacity: 0.9;
+}
+
+.room-banner__title {
+  margin-top: 14px !important;
+  font: 600 clamp(44px, 9vw, 96px) / 1.05 Georgia, 'Times New Roman', serif;
+}
+.room-banner__title span {
+  display: inline-block;
+}
+
+.room-banner__rule {
+  display: block;
+  width: 72px;
+  height: 3px;
+  margin: 20px 0 18px;
+  border-radius: 2px;
+  background: var(--c);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+
+.room-banner__tagline {
+  max-width: 32rem;
+  font: italic 400 clamp(17px, 2.2vw, 22px) / 1.4 Georgia, 'Times New Roman', serif;
+  text-wrap: balance;
+}
