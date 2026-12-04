@@ -199,7 +199,7 @@
 }
 .plan__node:hover .plan__dot,
 .plan__node:focus-visible .plan__dot {
-  r: 2.8;
+  r: 2.8px;
 }
 .plan__node:focus-visible .plan__hit {
   stroke: var(--ink);
@@ -208,18 +208,18 @@
 .plan__node--current .plan__dot {
   fill: var(--c);
   stroke: #fff;
-  r: 2.8;
+  r: 2.8px;
 }
 .plan__node--current .plan__halo {
   animation: plan-here 2.4s ease-out infinite;
 }
 @keyframes plan-here {
   0% {
-    r: 2.8;
+    r: 2.8px;
     opacity: 0.9;
   }
   100% {
-    r: 6.5;
+    r: 6.5px;
     opacity: 0;
   }
 }

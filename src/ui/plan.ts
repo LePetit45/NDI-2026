@@ -160,7 +160,7 @@ function drawPlan(museum: Museum): string {
   const passages = museum.nodes
     .flatMap((node) =>
       node.links.map((link) => {
-        const key = [node.id, link.to].sort().join('|');
+        const key = [node.id, link.to].sort((a, b) => a.localeCompare(b)).join('|');
         const target = museum.getNode(link.to);
         if (!target || drawn.has(key)) return '';
         drawn.add(key);
