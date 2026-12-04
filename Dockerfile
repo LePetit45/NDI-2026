@@ -1,5 +1,6 @@
 # Production image: built site + API + MCP on one port.
 # Node runs the server's TypeScript directly (type stripping), so only the site is built.
+# Dependencies are installed with --ignore-scripts: none of them needs an install script on Linux.
 
 ARG NODE_VERSION=22
 
@@ -7,7 +8,7 @@ ARG NODE_VERSION=22
 FROM node:${NODE_VERSION}-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci
+RUN npm ci --ignore-scripts
 COPY . .
 RUN npm run build
 
@@ -15,7 +16,7 @@ RUN npm run build
 FROM node:${NODE_VERSION}-slim AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev && npm cache clean --force
+RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
 
 # --- Runtime ---
 FROM node:${NODE_VERSION}-slim
