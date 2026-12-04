@@ -1,0 +1,232 @@
+/* Museum plan: translucent minimap on the right (desktop), modal dialog (mobile). */
+
+.minimap,
+.plan {
+  --ink: #2b2823;
+  --muted: #6b655c;
+  --paper: #fbfaf7;
+}
+
+.minimap {
+  position: absolute;
+  z-index: 30;
+  top: 50%;
+  right: 16px;
+  width: clamp(200px, 19vw, 260px);
+  padding: 10px 12px 12px;
+  border-radius: 16px;
+  background: rgba(251, 250, 247, 0.62);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
+  color: var(--ink);
+  font-family: system-ui, sans-serif;
+  transform: translateY(-50%);
+  transition: background 0.25s ease;
+}
+.minimap:hover,
+.minimap:focus-within {
+  background: rgba(251, 250, 247, 0.9);
+}
+.minimap .plan__map {
+  margin: 0;
+}
+/* Small map: larger room names and positions. */
+.minimap .plan__label {
+  font-size: 6.4px;
+}
+.minimap .plan__caption {
+  min-height: 2.6em;
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.plan {
+  --gap: 16px;
+  /* The dialog covers the window; the card is centred in it, a click around the card closes it. */
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: var(--gap);
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: system-ui, sans-serif;
+}
+.plan[open] {
+  display: grid;
+  place-items: center;
+}
+.plan::backdrop {
+  background: rgba(43, 40, 35, 0.35);
+  backdrop-filter: blur(3px);
+}
+
+.plan__card {
+  width: min(560px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 20px 24px 18px;
+  border-radius: 16px;
+  background: var(--paper);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.28);
+}
+
+.plan__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.plan__title {
+  margin: 0;
+  font: 600 22px/1.2 Georgia, 'Times New Roman', serif;
+}
+.plan__close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #efece6;
+  color: var(--ink);
+  cursor: pointer;
+}
+.plan__close path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.plan__close:hover {
+  background: #e6e2da;
+}
+.plan__close:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.plan__map {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 8px 0 4px;
+  overflow: visible;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.plan__area {
+  fill: color-mix(in srgb, var(--c) 14%, transparent);
+  stroke: none;
+}
+.plan__area--stroke {
+  fill: none;
+  stroke: color-mix(in srgb, var(--c) 14%, transparent);
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.plan__passage {
+  stroke: color-mix(in srgb, var(--c) 55%, transparent);
+  stroke-width: 0.8;
+  stroke-linecap: round;
+}
+.plan__passage--door {
+  stroke: #b9b2a5;
+  stroke-width: 0.5;
+  stroke-dasharray: 1.2 1.2;
+}
+.plan__label {
+  fill: color-mix(in srgb, var(--c) 70%, var(--ink));
+  font: 600 4.4px Georgia, 'Times New Roman', serif;
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+
+.plan__node {
+  cursor: pointer;
+  outline: none;
+}
+.plan__hit {
+  fill: transparent;
+}
+.plan__dot {
+  fill: var(--paper);
+  stroke: var(--c);
+  stroke-width: 0.9;
+  transition: r 0.2s ease;
+}
+.plan__halo {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 0.5;
+  opacity: 0;
+}
+.plan__node:hover .plan__dot,
+.plan__node:focus-visible .plan__dot {
+  r: 2.8;
+}
+.plan__node:focus-visible .plan__hit {
+  stroke: var(--ink);
+  stroke-width: 0.4;
+}
+.plan__node--current .plan__dot {
+  fill: var(--c);
+  stroke: #fff;
+  r: 2.8;
+}
+.plan__node--current .plan__halo {
+  animation: plan-here 2.4s ease-out infinite;
+}
+@keyframes plan-here {
+  0% {
+    r: 2.8;
+    opacity: 0.9;
+  }
+  100% {
+    r: 6.5;
+    opacity: 0;
+  }
+}
+
+.plan__caption {
+  --c: var(--muted);
+  min-height: 1.5em;
+  margin: 0;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--c) 70%, var(--ink));
+}
+
+@media (max-width: 720px) {
+  .minimap {
+    display: none;
+  }
+  .plan {
+    --gap: 10px;
+  }
+  .plan__card {
+    padding: 16px 14px 14px;
+  }
+  .plan__title {
+    font-size: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .minimap {
+    transition: none;
+  }
+  .plan__node--current .plan__halo {
+    animation: none;
+  }
+  .plan__dot {
+    transition: none;
+  }
+}
