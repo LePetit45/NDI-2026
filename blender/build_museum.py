@@ -28,6 +28,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 from museum.layout import build_layout  # noqa: E402
+from museum.paths import contained  # noqa: E402
 from museum.materials import make_materials  # noqa: E402
 from museum.rooms import RoomBuilder  # noqa: E402
 from museum.themes import make_themes  # noqa: E402
@@ -42,7 +43,17 @@ def parse_args():
     p.add_argument('--samples', type=int, default=256)
     p.add_argument('--out', default=os.path.join(HERE, 'out'))
     p.add_argument('--save', default='')
-    return p.parse_args(argv)
+    args = p.parse_args(argv)
+    # Outputs must stay inside the repository (blender/out by default).
+    try:
+        args.out = contained(args.out)
+        if args.save:
+            if not args.save.endswith('.blend'):
+                raise ValueError('--save expects a .blend file')
+            args.save = contained(args.save)
+    except ValueError as e:
+        p.error(str(e))
+    return args
 
 
 def reset_scene():
@@ -192,7 +203,6 @@ def door_report(rooms, path):
 
 
 def render(scene, rooms, args):
-    args.out = os.path.abspath(args.out)
     os.makedirs(args.out, exist_ok=True)
     only = {s for s in args.only.split(',') if s}
 
@@ -226,11 +236,11 @@ def main():
     setup_world(scene)
     setup_render(scene, args)
     rooms = build(scene)
-    os.makedirs(os.path.abspath(args.out), exist_ok=True)
-    door_report(rooms, os.path.join(os.path.abspath(args.out), 'door-yaws.json'))
+    os.makedirs(args.out, exist_ok=True)
+    door_report(rooms, os.path.join(args.out, 'door-yaws.json'))
     if args.save:
-        os.makedirs(os.path.dirname(os.path.abspath(args.save)), exist_ok=True)
-        bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(args.save))
+        os.makedirs(os.path.dirname(args.save), exist_ok=True)
+        bpy.ops.wm.save_as_mainfile(filepath=args.save)
         print(f'[museum] saved {args.save}')
     if args.render != 'none':
         render(scene, rooms, args)

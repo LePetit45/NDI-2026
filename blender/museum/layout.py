@@ -21,6 +21,7 @@ import os
 from dataclasses import dataclass, field
 
 from .builder import Frame, convex_hull, line_intersection
+from .paths import REPO_ROOT, contained, data_file
 
 SCALE = 0.6          # metres per plan unit (plan is 0-100)
 RING_IN = 13.0       # inner wall axis of the ring, from the hall node (m)
@@ -87,17 +88,18 @@ class Room:
 
 
 def data_dir():
-    here = os.path.dirname(os.path.abspath(__file__))
-    return os.path.normpath(os.path.join(here, '..', '..', 'src', 'data'))
+    return contained(os.path.join(REPO_ROOT, 'src', 'data'))
 
 
 def load_data():
     base = data_dir()
-    with open(os.path.join(base, 'museum.json'), encoding='utf-8') as f:
+    with open(contained(os.path.join(base, 'museum.json'), base), encoding='utf-8') as f:
         museum = json.load(f)
+    rooms_dir = contained(os.path.join(base, 'rooms'), base)
     rooms = []
     for rid in museum['rooms']:
-        with open(os.path.join(base, 'rooms', f'{rid}.json'), encoding='utf-8') as f:
+        # Room ids come from the data: validated before they become file names.
+        with open(data_file(rooms_dir, rid), encoding='utf-8') as f:
             rooms.append(json.load(f))
     return museum, rooms
 

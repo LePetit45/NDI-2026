@@ -21,7 +21,9 @@ blender -b --factory-startup --python blender/build_museum.py -- --render pano -
 
 `--only` takes room ids or node ids. On WSL with Blender installed on Windows,
 call `blender.exe` and convert paths with `wslpath -w`. Renders go to
-`blender/out/` (git-ignored). Copy the chosen panoramas to
+`blender/out/` (git-ignored). `--out` and `--save` must point inside the
+repository, and room ids are checked against the data id pattern before they
+become file names. Copy the chosen panoramas to
 `public/panoramas/<node-id>.webp` and set `panorama` on the node.
 
 ## Layout comes from the museum data
