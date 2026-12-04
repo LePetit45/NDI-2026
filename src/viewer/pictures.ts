@@ -1,6 +1,7 @@
 // Item pictures hung in the panorama: a framed print floating above each showcase's label desk,
 // drawn in perspective (Photo Sphere Viewer `imageLayer` marker) so that it belongs to the room.
-// Showcases seen from another node get their picture too, smaller with the distance.
+// Showcases seen from another node get their picture too, smaller with the distance. Each picture stays right
+// above its showcase point; where two overlap, the nearer one is drawn in front, over a soft shadow.
 
 import type { MarkerConfig } from '@photo-sphere-viewer/markers-plugin';
 
@@ -11,16 +12,23 @@ import { rad } from './motion.ts';
 /** Room layout of the rendered panoramas (blender/museum): showcase 2.6 m from its node, eyes at 1.6 m. */
 const SHOWCASE_DISTANCE = 2.6;
 const EYE = 1.6;
-/** Framed picture: at most this size (m), its bottom edge this high above the floor (m). */
-const MAX_WIDTH = 1.0;
-const MAX_HEIGHT = 0.68;
-const BOTTOM = 1.9;
+/**
+ * Framed picture: at most this size (m), its bottom edge this high above the floor (m).
+ * The showcases of the node itself get a larger picture hanging just above their point; those of the other
+ * nodes keep the smaller, higher look.
+ */
+const NEAR = { maxWidth: 1.3, maxHeight: 0.9, bottom: 1.72 };
+const FAR = { maxWidth: 1.0, maxHeight: 0.68, bottom: 1.9 };
 /** Photo Sphere Viewer sphere radius: a 3D marker of size 100 is 1 unit wide at this radius. */
 const SPHERE_RADIUS = 10;
 /** Longest side of the framed picture texture (px). */
 const TEXTURE_SIZE = 1024;
 
-type Framed = { url: string; ratio: number };
+/** Soft shadow around the frame in the texture, as a share of the frame's longest side. */
+const SHADOW = 0.06;
+
+/** `ratio`: height / width of the frame; `pad`: shadow margin on each side, as a share of the frame width. */
+type Framed = { url: string; ratio: number; pad: number };
 const framed = new Map<string, Promise<Framed | null>>();
 
 /** Picture markers of the showcases seen from a node (none for items without a picture). */
@@ -36,16 +44,20 @@ async function pictureMarker(museum: Museum, node: MuseumNode, marker: Marker): 
   const picture = await framedPicture(item.image);
   if (!picture) return null;
 
-  const width = Math.min(MAX_WIDTH, MAX_HEIGHT / picture.ratio);
+  const look = museum.locate(item.id)?.node.id === node.id ? NEAR : FAR;
+  const width = Math.min(look.maxWidth, look.maxHeight / picture.ratio);
   const height = width * picture.ratio;
-  const pitch = Math.atan((BOTTOM + height / 2 - EYE) / distance);
+  const pitch = Math.atan((look.bottom + height / 2 - EYE) / distance);
   // The marker is a vertical plane centred on the sphere, at SPHERE_RADIUS·cos(pitch) from the vertical axis.
   const scale = (100 * SPHERE_RADIUS * Math.cos(pitch)) / distance;
+  const pad = 2 * picture.pad * width;   // the texture's shadow margin, around the frame
   return {
     id: `${node.id}::${item.id}::picture`,
     imageLayer: picture.url,
     position: { yaw: rad(marker.yaw), pitch },
-    size: { width: width * scale, height: height * scale },
+    size: { width: (width + pad) * scale, height: (height + pad) * scale },
+    // Nearer pictures are drawn over farther ones (3D markers are drawn in zIndex order, without depth test).
+    zIndex: Math.round(1000 / distance),
     data: { itemId: item.id, showcase: { yaw: rad(marker.yaw), pitch: rad(marker.pitch) } },
   };
 }
@@ -85,12 +97,22 @@ async function frame(src: string): Promise<Framed> {
   const mat = Math.round(Math.max(w, h) * 0.045);
   const edge = border + mat;
 
+  const fw = w + 2 * edge;
+  const fh = h + 2 * edge;
+  const pad = Math.round(Math.max(fw, fh) * SHADOW);
+
   const canvas = document.createElement('canvas');
-  canvas.width = w + 2 * edge;
-  canvas.height = h + 2 * edge;
+  canvas.width = fw + 2 * pad;
+  canvas.height = fh + 2 * pad;
   const ctx = canvas.getContext('2d')!;
+  // Soft shadow under the frame: where two pictures overlap, it shows which one hangs in front.
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+  ctx.shadowBlur = pad * 0.8;
+  ctx.shadowOffsetY = pad * 0.25;
   ctx.fillStyle = '#2b2823';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillRect(pad, pad, fw, fh);
+  ctx.shadowColor = 'transparent';
+  ctx.translate(pad, pad);
   ctx.fillStyle = '#f7f4ee';
   ctx.fillRect(border, border, w + 2 * mat, h + 2 * mat);
   ctx.drawImage(image, edge, edge, w, h);
@@ -102,5 +124,5 @@ async function frame(src: string): Promise<Framed> {
   const blob = await new Promise<Blob>((resolve, reject) =>
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('canvas export failed'))), 'image/webp', 0.9),
   );
-  return { url: URL.createObjectURL(blob), ratio: canvas.height / canvas.width };
+  return { url: URL.createObjectURL(blob), ratio: fh / fw, pad: pad / fw };
 }
