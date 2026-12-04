@@ -28,7 +28,9 @@ export type LiveVisitOptions = {
 export type LiveVisit = ReturnType<typeof createLiveVisit>;
 
 const STORAGE_KEY = 'musee.visit';
-/** Exact format of a visit code: same prefix and alphabet as the server (`server/visits.ts`). */
+/** Visit code format, as made by the server (`server/visits.ts`): MUSE-XXXX-XXXX over this alphabet. */
+const CODE_PREFIX = 'MUSE';
+const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const CODE_FORMAT = /^MUSE-[A-HJKMNP-Z2-9]{4}-[A-HJKMNP-Z2-9]{4}$/;
 /** Wait after the last change before reporting the view (ms). */
 const REPORT_DELAY_MS = 400;
@@ -163,11 +165,14 @@ async function create(): Promise<string> {
 }
 
 /**
- * The value if it is a well-formed visit code, else null. Codes come from the browser storage and from the server,
- * and go into URLs and the storage: only this exact format may get through.
+ * A well-formed visit code, else null. Codes come from the browser storage and from the server, and go into URLs
+ * and the storage: only this exact format may get through. The code is rebuilt from the alphabet, so that what
+ * is returned never is the untrusted string itself.
  */
 function asVisitCode(value: unknown): string | null {
-  return typeof value === 'string' && CODE_FORMAT.test(value) ? value : null;
+  if (typeof value !== 'string' || !CODE_FORMAT.test(value)) return null;
+  const chars = [...value.slice(CODE_PREFIX.length + 1).replace('-', '')].map((c) => CODE_ALPHABET[CODE_ALPHABET.indexOf(c)]);
+  return `${CODE_PREFIX}-${chars.slice(0, 4).join('')}-${chars.slice(4).join('')}`;
 }
 
 function readSaved(): string | null {
