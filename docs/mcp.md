@@ -4,7 +4,7 @@ The museum exposes an [MCP](https://modelcontextprotocol.io/) server, so any AI 
 
 - Endpoint: `https://<domain>/mcp` (local: `http://localhost:3000/mcp`)
 - Transport: Streamable HTTP, stateless, `POST` only
-- No authentication: reading the museum is open to everyone, like the site. Acting on a visit requires its **visit code**, shown in the site (`MUSE-XXXX-XXXX`).
+- No authentication: reading the museum is open to everyone, like the site. Acting on a visit requires its **visit code**, shown at the top left of the site (`MUSE-XXXX-XXXX`), with a copy button and a help popover that also gives the MCP URL.
 - Rate limited per IP (`RATE_LIMIT_MCP`, 120 requests/minute by default).
 
 ## Connect an assistant
