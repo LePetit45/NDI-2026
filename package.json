@@ -16,7 +16,8 @@
     "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test \"server/**/*.test.ts\"",
     "typecheck": "tsc && tsc -p tsconfig.node.json",
     "check:data": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/museum.ts check",
-    "data:schema": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/museum.ts schema"
+    "data:schema": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/museum.ts schema",
+    "measure:memory": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/measure-memory.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
@@ -32,6 +33,7 @@
   "devDependencies": {
     "@types/express": "^5.0.6",
     "@types/node": "^22.20.7",
+    "playwright-core": "^1.58.2",
     "typescript": "~7.0.2",
     "vite": "^8.4.0"
   }
